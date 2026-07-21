@@ -95,6 +95,13 @@
       <button class="btn secondary" id="ignoreEntryBtn" type="button">Add exclusion rule</button>
     </div>
     <div id="editorOutput" class="item output">Awaiting action…</div>
+
+    <div class="eyebrow" style="margin-top:1rem;">All Custom Entries</div>
+    <div class="grid">
+      <label class="field"><span class="label">ICAO filter</span><input id="customListIcao" maxlength="4" placeholder="Leave blank for all" /></label>
+    </div>
+    <div class="toolbar"><button class="btn secondary" id="refreshCustomListBtn" type="button">Refresh list</button></div>
+    <div id="customList" class="list"><div class="item">No custom entries loaded yet.</div></div>
   </section>
 </main>
 
@@ -130,7 +137,7 @@
 
   window.SteelJetAuth.subscribe((state) => {
     setAuthUi(state);
-    if (state.authenticated) refreshQueue();
+    if (state.authenticated) { refreshQueue(); refreshCustomList(); }
   });
 
   async function doLogin() {
@@ -232,9 +239,56 @@
   document.getElementById('adminPassword').addEventListener('keydown', (event) => { if (event.key === 'Enter') doLogin(); });
   logoutBtn.addEventListener('click', doLogout);
   document.getElementById('refreshQueueBtn').addEventListener('click', refreshQueue);
-  document.getElementById('saveCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'POST', editorPayload()));
-  document.getElementById('deleteCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'DELETE', editorPayload()));
+  document.getElementById('saveCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'POST', editorPayload()).then(refreshCustomList));
+  document.getElementById('deleteCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'DELETE', editorPayload()).then(refreshCustomList));
   document.getElementById('ignoreEntryBtn').addEventListener('click', () => runEditorAction('/api/fbos-ignore', 'POST', editorPayload()));
+  document.getElementById('refreshCustomListBtn').addEventListener('click', refreshCustomList);
+
+  function customItemTemplate(item) {
+    return `<div class="item"><div><strong>${item.icao}</strong> — ${item.name || 'Unnamed FBO'}</div><div class="muted">${item.email || ''}${item.phone ? ` · ${item.phone}` : ''}</div><div class="toolbar"><button class="btn secondary" type="button" data-load-custom="${item.id}">Load into editor</button><button class="btn danger" type="button" data-delete-custom="${item.id}">Delete</button></div></div>`;
+  }
+
+  let currentCustomList = [];
+  async function refreshCustomList() {
+    const icao = document.getElementById('customListIcao').value.trim().toUpperCase();
+    const params = new URLSearchParams();
+    if (icao) params.set('icao', icao);
+    const list = document.getElementById('customList');
+    list.innerHTML = '<div class="item">Loading…</div>';
+    try {
+      const data = await api(`/api/fbos-custom?${params.toString()}`);
+      currentCustomList = data.items || [];
+      if (!currentCustomList.length) {
+        list.innerHTML = '<div class="item">No custom entries found.</div>';
+        return;
+      }
+      list.innerHTML = currentCustomList.map(customItemTemplate).join('');
+      list.querySelectorAll('[data-load-custom]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = currentCustomList.find((entry) => String(entry.id) === btn.dataset.loadCustom);
+          if (!item) return;
+          document.getElementById('editorIcao').value = item.icao || '';
+          document.getElementById('editorName').value = item.name || '';
+          document.getElementById('editorEmail').value = item.email || '';
+          document.getElementById('editorPhone').value = item.phone || '';
+        });
+      });
+      list.querySelectorAll('[data-delete-custom]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = currentCustomList.find((entry) => String(entry.id) === btn.dataset.deleteCustom);
+          if (!item) return;
+          try {
+            await api('/api/fbos-custom', 'DELETE', { icao: item.icao, name: item.name, email: item.email });
+            refreshCustomList();
+          } catch (error) {
+            document.getElementById('editorOutput').textContent = error.message;
+          }
+        });
+      });
+    } catch (error) {
+      list.innerHTML = `<div class="item">${error.message}</div>`;
+    }
+  }
 
   window.SteelJetAuth.refreshSession();
 </script>
