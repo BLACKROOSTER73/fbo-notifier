@@ -81,6 +81,10 @@
         .hover\:bg-gray-50:hover, .hover\:bg-white:hover { background-color: rgba(111,209,255,0.08) !important; }
         .hover\:text-lxj-dark:hover { color: #edf5fb !important; }
         .bg-white { background-color: rgba(12,26,39,0.96) !important; }
+        .bg-white\/90 { background-color: rgba(4,10,17,0.92) !important; }
+        #fuelPanel { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
+        #bagOptions { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
+        #bagOptions .text-red-800 { color: var(--tw-color, #6fd1ff) !important; }
     </style>
 </head>
 <body class="bg-lxj-cream text-white font-sans antialiased pb-32">
@@ -220,10 +224,10 @@
                         <input type="checkbox" id="hasBags" onchange="toggleVisibility('bagOptions', this.checked)" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
                         <span class="text-sm font-bold text-lxj-dark">Bag Assistance</span>
                     </label>
-                    <div id="bagOptions" class="hidden mt-2 ml-8 p-3 bg-red-50 border-l-2 border-red-500 rounded-r">
+                    <div id="bagOptions" class="hidden mt-2 ml-8 p-3 border-l-2 rounded-r">
                         <label class="flex items-center space-x-2">
-                            <input type="checkbox" id="needsCart" class="form-checkbox h-4 w-4 text-red-600 rounded focus:ring-red-500">
-                            <span class="text-xs font-bold text-red-800 uppercase tracking-wide">Require Baggage Cart</span>
+                            <input type="checkbox" id="needsCart" class="form-checkbox h-4 w-4 text-lxj-gold rounded focus:ring-lxj-gold">
+                            <span class="text-xs font-bold text-lxj-gold uppercase tracking-wide">Require Baggage Cart</span>
                         </label>
                     </div>
                 </div>
@@ -730,7 +734,29 @@
             body += `%0D%0A%0D%0AThank you,`; 
             body += `%0D%0ACrew of ${tail}`;
             
-            window.location.href = `mailto:${fboEmail}?subject=${encodeURIComponent(subject)}&body=${body}`;
+            const mailtoUrl = `mailto:${fboEmail}?subject=${encodeURIComponent(subject)}&body=${body}`;
+
+            // window.location.href can silently fail to launch the mail app
+            // when running as an installed PWA (standalone display mode) on
+            // iOS/Android, especially when deployed over https vs. opened
+            // from a local file. Using a temporary anchor + programmatic
+            // click is far more reliable across browsers/PWA contexts.
+            const mailLink = document.createElement('a');
+            mailLink.href = mailtoUrl;
+            mailLink.rel = 'noopener';
+            mailLink.style.display = 'none';
+            document.body.appendChild(mailLink);
+            mailLink.click();
+            document.body.removeChild(mailLink);
+
+            // Fallback: if the mail app hasn't taken over the page within a
+            // short window (still visible/focused), retry with a direct
+            // location assignment as some browsers only honor one method.
+            setTimeout(() => {
+                if (document.hasFocus()) {
+                    window.location.href = mailtoUrl;
+                }
+            }, 400);
 
             // Reset Form after 1 second
             setTimeout(resetApp, 1000);
