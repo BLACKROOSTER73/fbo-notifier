@@ -2,12 +2,16 @@
 // Cloudflare Pages Function: GET /api/get-fbos?icao=KTEB
 // Uses Cloudflare D1 (bound as env.DB) instead of local better-sqlite3.
 //
-// Strategy (unchanged from the Vercel version):
+// Strategy:
 //   1. Serve from D1 cache immediately if fresh (< 30 days old).
 //   2. If missing or stale, scrape airnav.com live, update D1, then respond.
 //   3. On a fresh cache hit, still fire a background re-check via
 //      ctx.waitUntil so changes on airnav.com get picked up over time.
 //   4. If airnav.com is unreachable, fall back to cached data (even stale).
+//
+// IMPORTANT: replaceFbos() only deletes/re-inserts rows with source='airnav'
+// so custom entries added via the admin panel are never wiped out by a
+// scraper refresh.
 
 const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
@@ -39,10 +43,12 @@ export async function onRequestGet(context) {
     await replaceFbos(env.DB, icao, live.fbos);
     await upsertAirport(env.DB, icao, live.timezone);
 
+    const merged = await getCachedFbos(env.DB, icao);
+
     return json({
       icao,
       timezone: live.timezone,
-      fbos: live.fbos,
+      fbos: merged,
       cacheStatus: cached.length > 0 ? 'refreshed' : 'new',
     });
   } catch (err) {
@@ -69,7 +75,7 @@ function json(obj, status = 200) {
 
 async function getCachedFbos(db, icao) {
   const { results } = await db
-    .prepare('SELECT name, email, phone FROM fbos WHERE icao = ?')
+    .prepare('SELECT name, email, phone, source FROM fbos WHERE icao = ? ORDER BY source = "custom" DESC, name ASC')
     .bind(icao)
     .all();
   return results || [];
@@ -98,32 +104,16 @@ async function upsertAirport(db, icao, timezone) {
     .run();
 }
 
-async function getExclusions(db, icao) {
-  const { results } = await db
-    .prepare('SELECT name, email FROM fbo_exclusions WHERE icao = ?')
-    .bind(icao)
-    .all();
-  return results || [];
-}
-
-function matchesExclusion(fbo, exclusions) {
-  const fboName = String(fbo.name || '').trim().toLowerCase();
-  const fboEmail = String(fbo.email || '').trim().toLowerCase();
-  return exclusions.some((rule) => {
-    const ruleName = String(rule.name || '').trim().toLowerCase();
-    const ruleEmail = String(rule.email || '').trim().toLowerCase();
-    if (ruleEmail && fboEmail && ruleEmail === fboEmail) return true;
-    if (ruleName && fboName && fboName.includes(ruleName)) return true;
-    return false;
-  });
-}
-
+// Only touches scraped rows — custom/admin-added rows (source='custom') are
+// never deleted here, so they persist across cache refreshes indefinitely.
 async function replaceFbos(db, icao, fboList) {
-  await db.prepare("DELETE FROM fbos WHERE icao=? AND source='airnav'").bind(icao).run();
+  await db.prepare("DELETE FROM fbos WHERE icao = ? AND source = 'airnav'").bind(icao).run();
   for (const fbo of fboList) {
     await db
-      .prepare(`INSERT OR IGNORE INTO fbos (icao, name, email, phone, source) VALUES (?, ?, ?, ?, ?)`)
-      .bind(icao, fbo.name, fbo.email ?? null, fbo.phone ?? null, fbo.source ?? 'airnav')
+      .prepare(
+        'INSERT OR IGNORE INTO fbos (icao, name, email, phone, source) VALUES (?, ?, ?, ?, ?)'
+      )
+      .bind(icao, fbo.name, fbo.email || null, fbo.phone || null, fbo.source || 'airnav')
       .run();
   }
 }
@@ -152,7 +142,6 @@ async function fetchAirnavFbos(icao) {
 
   const html = await res.text();
 
-  // Extract mailto links along with the nearest preceding bold/link text as a name guess.
   const fbos = [];
   const mailtoRegex = /<a[^>]*href="mailto:([^"?]+)[^"]*"[^>]*>([^<]*)<\/a>/gi;
   let match;
@@ -171,9 +160,22 @@ async function fetchAirnavFbos(icao) {
     return true;
   });
 
-  let timezone = null;
-  const tzMatch = html.match(/UTC\s*[+-]\s*\d{1,2}(?::\d{2})?/i);
-  if (tzMatch) timezone = tzMatch[0].replace(/\s+/g, '');
+  const timezone = parseTimezone(html);
 
   return { fbos: deduped, timezone };
+}
+
+// Prefer a real IANA zone name (e.g. "America/Chicago") over a raw UTC offset
+// when airnav.com exposes one, since offsets alone can't account for DST.
+function parseTimezone(html) {
+  const ianaMatch = html.match(/Time Zone:\s*<[^>]*>\s*([A-Za-z_]+\/[A-Za-z_]+)/i)
+    || html.match(/Time Zone:\s*([A-Za-z_]+\/[A-Za-z_]+)/i);
+  if (ianaMatch) return ianaMatch[1].trim();
+
+  const utcMatch = html.match(/UTC\s*([+-]\s*\d{1,2}(?::\d{2})?)/i);
+  if (utcMatch) {
+    return `UTC${utcMatch[1].replace(/\s+/g, '')}`;
+  }
+
+  return null;
 }

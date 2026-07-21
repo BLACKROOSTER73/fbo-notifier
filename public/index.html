@@ -95,9 +95,9 @@
 
     <!-- HEADER -->
     <header class="sticky top-0 z-50 bg-lxj-dark border-b border-lxj-gold/30 shadow-lg">
-        <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+        <div class="relative w-full px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
             <h1 class="text-white font-black tracking-wide uppercase text-xl font-sans">FBO NOTIFICATION</h1>
-            <button type="button" onclick="window.location.href='/admin.html'" class="bg-white/10 border border-lxj-gold/30 text-lxj-gold px-3 py-2 rounded font-bold uppercase text-[10px] tracking-wider hover:bg-white/20 transition-colors">Admin</button>
+            <button type="button" onclick="window.location.href='/admin.html'" class="absolute left-1/2 -translate-x-1/2 bg-white/10 border border-lxj-gold/30 text-lxj-gold px-3 py-2 rounded font-bold uppercase text-[10px] tracking-wider hover:bg-white/20 transition-colors">Admin</button>
             <div class="text-right flex flex-col justify-center items-end">
                 <div class="leading-none mb-1 text-lxj-gold font-mono font-bold text-xl">
                     <span id="clockZulu">19:25</span> Z
@@ -546,46 +546,50 @@
             }
         }
         
-        function calculateEtaFromMinutes() { 
-            const minInput = document.getElementById('etaMinutes').value; 
-            const display = document.getElementById('calcEtaDisplay'); 
-            if (!minInput) { display.classList.add('hidden'); return; } 
-            
-            const mins = parseInt(minInput); 
-            if (isNaN(mins)) return; 
-            
-            const now = new Date(); 
-            const arrivalDate = new Date(now.getTime() + mins * 60000); 
-            const tz = getDestTimezone(); 
-            const mode = document.querySelector('input[name="timeMode"]:checked').value; 
-            
-            let timeStr, suffix; 
-            if (mode === 'zulu') { 
-                timeStr = `${String(arrivalDate.getUTCHours()).padStart(2,'0')}:${String(arrivalDate.getUTCMinutes()).padStart(2,'0')}`; 
-                suffix = "Z"; 
-            } else { 
-                if (tz) { 
+        function calculateEtaFromMinutes() {
+            const minInput = document.getElementById('etaMinutes').value;
+            const display = document.getElementById('calcEtaDisplay');
+            if (!minInput) {
+                display.classList.add('hidden');
+                return;
+            }
+
+            const mins = parseInt(minInput, 10);
+            if (isNaN(mins)) return;
+
+            const tz = getDestTimezone();
+            const mode = document.querySelector('input[name="timeMode"]:checked').value;
+
+            let arrivalDate, timeStr, suffix;
+
+            if (mode === 'zulu') {
+                arrivalDate = new Date(Date.now() + mins * 60000);
+                timeStr = `${String(arrivalDate.getUTCHours()).padStart(2,'0')}:${String(arrivalDate.getUTCMinutes()).padStart(2,'0')}`;
+                suffix = 'Z';
+            } else {
+                const destNow = getDestNow();
+                arrivalDate = new Date(destNow.getTime() + mins * 60000);
+
+                if (tz) {
                     const offsetMinutes = parseUtcOffset(tz);
                     if (offsetMinutes !== null) {
-                        const parts = getTimePartsInOffset(offsetMinutes, arrivalDate);
-                        timeStr = `${parts.hours}:${parts.minutes}`;
-                        suffix = 'LCL';
+                        timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
                     } else {
-                        try { 
-                            timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }); 
-                            suffix = 'LCL'; 
-                        } catch(e) { 
-                            timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
-                            suffix = 'LCL'; 
+                        try {
+                            timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+                        } catch(e) {
+                            timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
                         }
                     }
-                } else { 
-                    timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
-                    suffix = "LCL"; 
-                } 
-            } 
-            display.innerText = `Calculated: ${timeStr} ${suffix}`; 
-            display.classList.remove('hidden'); 
+                } else {
+                    timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
+                }
+
+                suffix = 'LCL';
+            }
+
+            display.innerText = `Calculated: ${timeStr} ${suffix}`;
+            display.classList.remove('hidden');
         }
         function updateTimeCalculations() { calculateEtaFromMinutes(); }
 
