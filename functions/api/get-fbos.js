@@ -98,14 +98,42 @@ async function upsertAirport(db, icao, timezone) {
     .run();
 }
 
+async function getExclusions(db, icao) {
+  const { results } = await db
+    .prepare('SELECT name, email FROM fbo_exclusions WHERE icao = ?')
+    .bind(icao)
+    .all();
+  return results || [];
+}
+
+function matchesExclusion(fbo, exclusions) {
+  const fboName = String(fbo.name || '').trim().toLowerCase();
+  const fboEmail = String(fbo.email || '').trim().toLowerCase();
+  return exclusions.some((rule) => {
+    const ruleName = String(rule.name || '').trim().toLowerCase();
+    const ruleEmail = String(rule.email || '').trim().toLowerCase();
+    if (ruleEmail && fboEmail && ruleEmail === fboEmail) return true;
+    if (ruleName && fboName && fboName.includes(ruleName)) return true;
+    return false;
+  });
+}
+
 async function replaceFbos(db, icao, fboList) {
+  const exclusions = await getExclusions(db, icao);
   await db.prepare('DELETE FROM fbos WHERE icao = ?').bind(icao).run();
   for (const fbo of fboList) {
+    if (matchesExclusion(fbo, exclusions)) continue;
     await db
       .prepare(
         'INSERT OR IGNORE INTO fbos (icao, name, email, phone, source) VALUES (?, ?, ?, ?, ?)'
       )
-      .bind(icao, fbo.name, fbo.email || null, fbo.phone || null, fbo.source || 'airnav')
+      .bind(
+        icao,
+        fbo.name,
+        fbo.email || null,
+        fbo.phone || null,
+        fbo.source || 'airnav'
+      )
       .run();
   }
 }
