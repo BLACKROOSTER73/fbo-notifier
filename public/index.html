@@ -85,6 +85,12 @@
         #fuelPanel { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
         #bagOptions { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
         #bagOptions .text-red-800 { color: var(--tw-color, #6fd1ff) !important; }
+        .fuel-option-active {
+            background: rgba(111,209,255,0.16) !important;
+            color: #6fd1ff !important;
+            border-color: rgba(111,209,255,0.45) !important;
+            box-shadow: inset 0 0 0 1px rgba(111,209,255,0.18), 0 0 0 1px rgba(111,209,255,0.06);
+        }
     </style>
 </head>
 <body class="bg-lxj-cream text-white font-sans antialiased pb-32">
@@ -287,22 +293,22 @@
                             <div class="flex gap-2 mb-2">
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="fuelMode" id="fuelPanelSet" value="panel" class="peer sr-only" checked="" onclick="toggleVisibility('fuelQtyDiv', false)">
-                                    <div class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Panel Set</div>
+                                    <div id="fuelModePanelLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Panel Set</div>
                                 </label>
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="fuelMode" id="fuelAdd" value="add" class="peer sr-only" onclick="toggleVisibility('fuelQtyDiv', true)">
-                                    <div class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Add Gals</div>
+                                    <div id="fuelModeAddLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Add Gals</div>
                                 </label>
                             </div>
                             <!-- Positive/Negative (NEW) -->
                             <div class="flex gap-2 mb-2">
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="fuelPrist" id="fuelPos" value="Positive" class="peer sr-only" checked="">
-                                    <div class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Positive</div>
+                                    <div id="fuelPristPosLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Positive</div>
                                 </label>
                                 <label class="flex-1 cursor-pointer">
                                     <input type="radio" name="fuelPrist" id="fuelNeg" value="Negative" class="peer sr-only">
-                                    <div class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Negative</div>
+                                    <div id="fuelPristNegLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Negative</div>
                                 </label>
                             </div>
                             <div id="fuelQtyDiv" class="hidden">
@@ -709,61 +715,102 @@
 
             // Construct Email
             const subject = `${tail} - ARRIVAL NOTICE`;
-            let body = `Good Day,`; 
-            body += `%0D%0A%0D%0AArrival details for ${tail}:`; 
-            body += `%0D%0A================================`; 
-            body += `%0D%0ASTATUS:   ${paxStatus}`; 
-            body += `%0D%0ATURN:     ${quickTurn}`; 
-            body += `%0D%0A--------------------------------`; 
-            body += `%0D%0AETA:      ${etaFinal}`; 
-            body += `%0D%0AETD:      ${etdFinal}`; 
-            body += `%0D%0A--------------------------------`; 
-            body += `%0D%0ASERVICES:`; 
-            body += `${svcStr}`; 
-            body += `%0D%0A--------------------------------`; 
-            body += `%0D%0AGROUND SUPPORT:`; 
-            body += `%0D%0A- Bags: ${bagStr}`; 
-            body += `%0D%0A- Transportation: ${trans}`; 
-            body += `%0D%0A- Catering: ${catStr}`; 
-            body += `%0D%0A--------------------------------`; 
-            if (loyalty) { 
-                body += `%0D%0ACREW LOYALTY:${loyalty}`; 
-                body += `%0D%0A--------------------------------`; 
-            } 
-            body += `%0D%0A*** PLEASE CONFIRM RECEIPT ***`; 
-            body += `%0D%0A%0D%0AThank you,`; 
-            body += `%0D%0ACrew of ${tail}`;
-            
-            const mailtoUrl = `mailto:${fboEmail}?subject=${encodeURIComponent(subject)}&body=${body}`;
+            const lines = [
+                'Good Day,',
+                '',
+                `Arrival details for ${tail}:`,
+                '================================',
+                `STATUS:   ${paxStatus}`,
+                `TURN:     ${quickTurn}`,
+                '--------------------------------',
+                `ETA:      ${etaFinal}`,
+                `ETD:      ${etdFinal}`,
+                '--------------------------------',
+                'SERVICES:'
+            ];
 
-            // window.location.href can silently fail to launch the mail app
-            // when running as an installed PWA (standalone display mode) on
-            // iOS/Android, especially when deployed over https vs. opened
-            // from a local file. Using a temporary anchor + programmatic
-            // click is far more reliable across browsers/PWA contexts.
-            const mailLink = document.createElement('a');
-            mailLink.href = mailtoUrl;
-            mailLink.rel = 'noopener';
-            mailLink.style.display = 'none';
-            document.body.appendChild(mailLink);
-            mailLink.click();
-            document.body.removeChild(mailLink);
+            if (svcs.length) {
+                svcs.forEach(item => lines.push(`- ${item}`));
+            } else {
+                lines.push('None');
+            }
 
-            // Fallback: if the mail app hasn't taken over the page within a
-            // short window (still visible/focused), retry with a direct
-            // location assignment as some browsers only honor one method.
+            lines.push('--------------------------------');
+            lines.push('GROUND SUPPORT:');
+            lines.push(`- Bags: ${bagStr}`);
+            lines.push(`- Transportation: ${trans}`);
+            lines.push(`- Catering: ${catStr}`);
+            lines.push('--------------------------------');
+
+            if (loyalty) {
+                lines.push('CREW LOYALTY:');
+                const loyaltyRows = loyalty.split('%0D%0A').filter(Boolean).map(v => decodeURIComponent(v));
+                loyaltyRows.forEach(row => lines.push(row));
+                lines.push('--------------------------------');
+            }
+
+            lines.push('*** PLEASE CONFIRM RECEIPT ***');
+            lines.push('');
+            lines.push('Thank you,');
+            lines.push(`Crew of ${tail}`);
+
+            const bodyText = lines.join('\r\n');
+            const mailtoUrl = `mailto:${encodeURIComponent(fboEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+            // Reliable mailto launch sequence for deployed https pages.
+            const launchMailto = (url) => {
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_self';
+                a.rel = 'noopener';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            };
+
+            launchMailto(mailtoUrl);
             setTimeout(() => {
-                if (document.hasFocus()) {
-                    window.location.href = mailtoUrl;
+                if (document.visibilityState === 'visible') {
+                    window.location.assign(mailtoUrl);
                 }
-            }, 400);
+            }, 250);
+            setTimeout(() => {
+                if (document.visibilityState === 'visible' && window.top) {
+                    window.top.location.href = mailtoUrl;
+                }
+            }, 700);
 
             // Reset Form after 1 second
             setTimeout(resetApp, 1000);
         }
 
+        function updateFuelSelectionStyles() {
+            const map = [
+                ['fuelPanelSet', 'fuelModePanelLabel'],
+                ['fuelAdd', 'fuelModeAddLabel'],
+                ['fuelPos', 'fuelPristPosLabel'],
+                ['fuelNeg', 'fuelPristNegLabel'],
+            ];
+            map.forEach(([inputId, labelId]) => {
+                const input = document.getElementById(inputId);
+                const label = document.getElementById(labelId);
+                if (!input || !label) return;
+                label.classList.toggle('fuel-option-active', input.checked);
+            });
+        }
+
+        ['fuelPanelSet', 'fuelAdd', 'fuelPos', 'fuelNeg'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', updateFuelSelectionStyles);
+        });
+        updateFuelSelectionStyles();
+
         // Page Show Reset (e.g. Navigating back)
-        window.addEventListener('pageshow', resetApp);
+        window.addEventListener('pageshow', () => {
+            resetApp();
+            updateFuelSelectionStyles();
+        });
     </script>
 
 
