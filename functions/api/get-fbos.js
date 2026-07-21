@@ -119,21 +119,11 @@ function matchesExclusion(fbo, exclusions) {
 }
 
 async function replaceFbos(db, icao, fboList) {
-  const exclusions = await getExclusions(db, icao);
-  await db.prepare('DELETE FROM fbos WHERE icao = ?').bind(icao).run();
+  await db.prepare("DELETE FROM fbos WHERE icao=? AND source='airnav'").bind(icao).run();
   for (const fbo of fboList) {
-    if (matchesExclusion(fbo, exclusions)) continue;
     await db
-      .prepare(
-        'INSERT OR IGNORE INTO fbos (icao, name, email, phone, source) VALUES (?, ?, ?, ?, ?)'
-      )
-      .bind(
-        icao,
-        fbo.name,
-        fbo.email || null,
-        fbo.phone || null,
-        fbo.source || 'airnav'
-      )
+      .prepare(`INSERT OR IGNORE INTO fbos (icao, name, email, phone, source) VALUES (?, ?, ?, ?, ?)`)
+      .bind(icao, fbo.name, fbo.email ?? null, fbo.phone ?? null, fbo.source ?? 'airnav')
       .run();
   }
 }
