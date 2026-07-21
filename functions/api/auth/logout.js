@@ -1,14 +1,8 @@
-// functions/api/auth/logout.js
-// POST /api/auth/logout -> clears session cookie
-
 import { clearSessionCookie } from '../_auth.js';
 
 export async function onRequestPost() {
-  return new Response(JSON.stringify({ authenticated: false }), {
+  return new Response(JSON.stringify({ ok: true }), {
     status: 200,
-    headers: {
-      'content-type': 'application/json',
-      'set-cookie': clearSessionCookie(),
-    },
+    headers: { 'content-type': 'application/json', 'set-cookie': clearSessionCookie() },
   });
 }

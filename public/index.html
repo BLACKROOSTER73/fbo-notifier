@@ -1,858 +1,236 @@
-<html lang="en"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- APP META -->
-    <title>FBO Notify</title>
-    <meta name="apple-mobile-web-app-title" content="FBO Notify">
-    <meta name="theme-color" content="#18181B">
-    
-    <!-- iOS WEB APP SETTINGS -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-    <!-- ICONS -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="icon" href="/apple-touch-icon.png">
-    
-    <!-- FONTS -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
-    
-    <!-- ICONS LIB -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- TAILWIND CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        lxj: {
-                            dark: '#07131f',      /* Deep navy — was Onyx */
-                            gold: '#6fd1ff',      /* Cyan accent — was Gold */
-                            cream: '#030810',     /* App background — was Cream */
-                            card: '#0c1a27',      /* Glass panel — was White Card */
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['"Inter"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    boxShadow: {
-                        'lxj': '0 4px 20px -2px rgba(24, 24, 27, 0.08)',
-                    }
-                }
-            }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FBO Notify</title>
+  <meta name="apple-mobile-web-app-title" content="FBO Notify" />
+  <meta name="theme-color" content="#18181B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lxj: { dark: '#18181B', gold: '#C5A065', cream: '#F9F8F6', card: '#FFFFFF' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: { lxj: '0 4px 20px -2px rgba(24,24,27,0.08)' }
         }
-    </script>
-
-    <style>
-        .hidden { display: none !important; }
-        input, select, textarea { font-size: 16px !important; }
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:"JetBrains Mono", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.bottom-0{bottom:0px}.left-0{left:0px}.right-0{right:0px}.top-0{top:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.ml-4{margin-left:1rem}.ml-8{margin-left:2rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-24{height:6rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.w-11{width:2.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.border{border-width:1px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l-0{border-left-width:0px}.border-l-2{border-left-width:2px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-t-4{border-top-width:4px}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-lxj-dark{--tw-border-opacity:1;border-color:rgb(24 24 27 / var(--tw-border-opacity, 1))}.border-lxj-gold{--tw-border-opacity:1;border-color:rgb(197 160 101 / var(--tw-border-opacity, 1))}.border-lxj-gold\/30{border-color:rgb(197 160 101 / 0.3)}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-lxj-card{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-lxj-cream{--tw-bg-opacity:1;background-color:rgb(249 248 246 / var(--tw-bg-opacity, 1))}.bg-lxj-dark{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-2{padding-bottom:0.5rem}.pb-32{padding-bottom:8rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:"JetBrains Mono", monospace}.font-sans{font-family:"Inter", sans-serif}.text-\[10px\]{font-size:10px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.tracking-\[0\.15em\]{letter-spacing:0.15em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-lxj-dark{--tw-text-opacity:1;color:rgb(24 24 27 / var(--tw-text-opacity, 1))}.text-lxj-gold{--tw-text-opacity:1;color:rgb(197 160 101 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-gray-200::placeholder{--tw-placeholder-opacity:1;color:rgb(229 231 235 / var(--tw-placeholder-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lxj{--tw-shadow:0 4px 20px -2px rgba(24, 24, 27, 0.08);--tw-shadow-colored:0 4px 20px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.after\:absolute::after{content:var(--tw-content);position:absolute}.after\:left-\[2px\]::after{content:var(--tw-content);left:2px}.after\:top-\[2px\]::after{content:var(--tw-content);top:2px}.after\:h-5::after{content:var(--tw-content);height:1.25rem}.after\:w-5::after{content:var(--tw-content);width:1.25rem}.after\:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after\:border::after{content:var(--tw-content);border-width:1px}.after\:border-gray-300::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.after\:bg-white::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.after\:transition-all::after{content:var(--tw-content);transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.after\:content-\[\'\'\]::after{--tw-content:'';content:var(--tw-content)}.hover\:bg-black:hover{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-50:hover{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:text-lxj-dark:hover{--tw-text-opacity:1;color:rgb(24 24 27 / var(--tw-text-opacity, 1))}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-lxj-gold:focus{--tw-border-opacity:1;border-color:rgb(197 160 101 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-lxj-gold:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(197 160 101 / var(--tw-ring-opacity, 1))}.focus\:ring-red-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(239 68 68 / var(--tw-ring-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:border-lxj-dark{--tw-border-opacity:1;border-color:rgb(24 24 27 / var(--tw-border-opacity, 1))}.peer:checked ~ .peer-checked\:bg-lxj-dark{--tw-bg-opacity:1;background-color:rgb(24 24 27 / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:bg-lxj-gold{--tw-bg-opacity:1;background-color:rgb(197 160 101 / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:text-lxj-gold{--tw-text-opacity:1;color:rgb(197 160 101 / var(--tw-text-opacity, 1))}.peer:checked ~ .peer-checked\:shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.peer:checked ~ .peer-checked\:after\:translate-x-full::after{content:var(--tw-content);--tw-translate-x:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:after\:border-white::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.peer:focus ~ .peer-focus\:outline-none{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width: 1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style>
-    <style>
-        body { position: relative; }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background:
-                radial-gradient(circle at top center, rgba(19, 50, 77, 0.9) 0%, rgba(7, 19, 31, 0.35) 40%, rgba(3, 8, 16, 0) 70%),
-                linear-gradient(180deg, #07131f 0%, #030810 100%);
-            background-repeat: no-repeat;
-            background-size: cover;
-        }
-        .bg-lxj-card { background-color: rgba(12, 26, 39, 0.96) !important; border: 1px solid rgba(140,175,204,0.18); backdrop-filter: blur(4px); }
-        header.bg-lxj-dark { background: rgba(4, 10, 17, 0.96) !important; border-bottom: 1px solid rgba(111,209,255,0.2); }
-        input, select, textarea { background-color: rgba(255,255,255,0.04) !important; color: #edf5fb !important; border-color: rgba(140,175,204,0.18) !important; }
-        input::placeholder { color: #4c6072 !important; }
-        .bg-gray-100, .bg-gray-50, .bg-gray-200 { background-color: rgba(255,255,255,0.04) !important; }
-        .text-lxj-dark { color: #edf5fb !important; }
-        .text-gray-500, .text-slate-400, .text-gray-400 { color: #9db3c4 !important; }
-        .border-gray-100, .border-gray-200, .border-gray-300 { border-color: rgba(140,175,204,0.18) !important; }
-        .hover\:bg-gray-50:hover, .hover\:bg-white:hover { background-color: rgba(111,209,255,0.08) !important; }
-        .hover\:text-lxj-dark:hover { color: #edf5fb !important; }
-        .bg-white { background-color: rgba(12,26,39,0.96) !important; }
-        .bg-white\/90 { background-color: rgba(4,10,17,0.92) !important; }
-        #fuelPanel { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
-        #bagOptions { background-color: rgba(111,209,255,0.08) !important; border-color: rgba(111,209,255,0.35) !important; }
-        #bagOptions .text-red-800 { color: var(--tw-color, #6fd1ff) !important; }
-        .fuel-option-active {
-            background: rgba(111,209,255,0.16) !important;
-            color: #6fd1ff !important;
-            border-color: rgba(111,209,255,0.45) !important;
-            box-shadow: inset 0 0 0 1px rgba(111,209,255,0.18), 0 0 0 1px rgba(111,209,255,0.06);
-        }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    .hidden { display: none !important; }
+    input, select, textarea { font-size: 16px !important; }
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+  </style>
 </head>
-<body class="bg-lxj-cream text-white font-sans antialiased pb-32">
-
-    <!-- HEADER -->
-    <header class="sticky top-0 z-50 bg-lxj-dark border-b border-lxj-gold/30 shadow-lg">
-        <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-            <h1 class="text-white font-black tracking-wide uppercase text-xl font-sans">FBO NOTIFICATION</h1>
-            <div class="text-right flex flex-col justify-center items-end">
-                <div class="leading-none mb-1 text-lxj-gold font-mono font-bold text-xl">
-                    <span id="clockZulu">19:25</span> Z
-                </div>
-                <div class="leading-none text-gray-500 font-sans font-bold text-[10px] tracking-widest uppercase">
-                    <span id="clockLocal">14:25</span> LCL
-                </div>
-            </div>
+<body class="bg-lxj-cream text-lxj-dark font-sans antialiased pb-32">
+  <header class="sticky top-0 z-50 bg-lxj-dark border-b border-yellow-700/30 shadow-lg">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-white font-black tracking-wide uppercase text-xl font-sans">FBO NOTIFICATION</h1>
+      <div class="flex items-center gap-3">
+        <div class="text-right flex flex-col justify-center items-end">
+          <div class="leading-none mb-1 text-lxj-gold font-mono font-bold text-xl"><span id="clockZulu">0000</span> Z</div>
+          <div class="leading-none text-gray-500 font-sans font-bold text-[10px] tracking-widest uppercase"><span id="clockLocal">0000</span> LCL</div>
         </div>
-    </header>
-
-    <!-- MAIN CONTAINER -->
-    <div class="max-w-xl mx-auto px-4 pt-6">
-        <form id="arrivalForm" autocomplete="off">
-
-            <!-- 1. AIRCRAFT -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-airplane-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Aircraft</h2>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Tail Number</label>
-                    <div class="flex items-center">
-                        <span class="bg-lxj-dark text-lxj-gold px-4 py-3 rounded-l border border-lxj-dark font-black font-mono">N</span>
-                        <input type="tel" id="tailDigits" class="w-full bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all placeholder-gray-200" placeholder="___" maxlength="3">
-                        <span class="bg-lxj-dark text-lxj-gold px-3 py-3 rounded-r border border-lxj-dark font-black font-mono">N</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. DESTINATION -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay: 0.1s;">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-geo-alt-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Destination</h2>
-                </div>
-                <div class="mb-5">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">ICAO Code</label>
-                    <div class="flex gap-2 mb-2">
-                        <input type="text" id="icaoCode" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark font-bold uppercase focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="e.g. KTEB" maxlength="4">
-                        <button type="button" id="searchBtn" onclick="lookupAirport()" class="bg-white border border-gray-300 text-lxj-dark px-5 py-3 rounded font-bold uppercase text-xs tracking-wider hover:bg-gray-50 transition-colors">Search</button>
-                    </div>
-                </div>
-
-                <div id="tzSelectDiv" class="hidden mb-5 bg-lxj-cream p-4 rounded border-l-4 border-lxj-gold">
-                    <label class="block text-[10px] font-bold tracking-widest text-lxj-gold uppercase mb-2">Unknown Airport - Select Time Zone</label>
-                    <select id="manualTz" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:border-lxj-gold transition-all">
-                        <option value="local">Assume Local Time</option>
-                        <option value="America/New_York">US Eastern (ET)</option>
-                        <option value="America/Chicago">US Central (CT)</option>
-                        <option value="America/Denver">US Mountain (MT)</option>
-                        <option value="America/Los_Angeles">US Pacific (PT)</option>
-                        <option value="UTC">Zulu / UTC</option>
-                    </select>
-                </div>
-                <div id="fboSection" class="hidden mb-4">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Select FBO</label>
-                    <select id="fboSelect" onchange="handleFboSelect()" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all mb-3">
-                        <option value="">-- Choose --</option>
-                    </select>
-                </div>
-                <div>
-                    <input type="email" id="fboEmail" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="FBO Email Address">
-                </div>
-            </div>
-
-            <!-- 3. SCHEDULE -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay: 0.2s;">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-clock-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Schedule</h2>
-                </div>
-                <div class="flex justify-center mb-6 bg-gray-100 p-1 rounded-lg">
-                    <label class="flex-1 text-center cursor-pointer">
-                        <input type="radio" name="timeMode" id="modeLocal" value="local" class="peer sr-only" checked="" onchange="updateTimeCalculations()" disabled="">
-                        <span class="block py-2 text-xs font-bold uppercase tracking-wider text-gray-500 rounded peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:shadow-md transition-all">Local</span>
-                    </label>
-                    <label class="flex-1 text-center cursor-pointer">
-                        <input type="radio" name="timeMode" id="modeZulu" value="zulu" class="peer sr-only" onchange="updateTimeCalculations()" disabled="">
-                        <span class="block py-2 text-xs font-bold uppercase tracking-wider text-gray-500 rounded peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:shadow-md transition-all">Zulu (UTC)</span>
-                    </label>
-                </div>
-                <div class="mb-5">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Est. Arrival (ETA)</label>
-                    <ul class="flex border-b border-gray-200 mb-3">
-                        <li class="flex-1"><button type="button" id="tab-minutes" data-bs-toggle="tab" data-bs-target="#panel-minutes" class="nav-link active w-full pb-2 text-xs font-bold uppercase tracking-wide text-lxj-gold border-b-2 border-lxj-gold">Minutes Out</button></li>
-                        <li class="flex-1"><button type="button" id="tab-time" data-bs-toggle="tab" data-bs-target="#panel-time" class="nav-link w-full pb-2 text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-lxj-dark">Set Time</button></li>
-                    </ul>
-                    <div id="panel-minutes" class="tab-content active">
-                        <input type="tel" id="etaMinutes" class="w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="Mins to Landing" oninput="calculateEtaFromMinutes()" disabled="">
-                        <div id="calcEtaDisplay" class="hidden mt-2 text-center py-2 bg-lxj-dark text-lxj-gold font-mono text-sm rounded"></div>
-                    </div>
-                    <div id="panel-time" class="tab-content hidden">
-                        <input type="text" id="etaInput" class="time-placeholder w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all cursor-pointer" placeholder="Tap to set time" onfocus="(this.type='time')" onblur="handleTimeBlur(this)" disabled="">
-                    </div>
-                </div>
-                <div class="mb-5">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Est. Departure (ETD)</label>
-                    <input type="text" id="etdInput" class="time-placeholder w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all cursor-pointer" placeholder="Tap to set time" onfocus="(this.type='time')" onblur="handleTimeBlur(this)" disabled="">
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <span class="text-sm font-bold text-lxj-dark uppercase tracking-wide">Quick Turn</span>
-                    <label for="quickTurn" class="flex items-center cursor-pointer relative">
-                        <input type="checkbox" id="quickTurn" class="sr-only peer" disabled="">
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-lxj-gold"></div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- 4. PAX & GROUND -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay: 0.3s;">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-people-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Pax &amp; Ground</h2>
-                </div>
-                <div class="grid grid-cols-2 gap-3 mb-5">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="paxStatus" id="paxYes" value="Passengers Onboard" class="peer sr-only" checked="">
-                        <div class="text-center py-3 px-2 border border-gray-200 rounded font-bold text-xs uppercase text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark transition-all">Pax Onboard</div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="paxStatus" id="paxNo" value="Empty / Ferry" class="peer sr-only">
-                        <div class="text-center py-3 px-2 border border-gray-200 rounded font-bold text-xs uppercase text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark transition-all">Empty</div>
-                    </label>
-                </div>
-                <div class="mb-4">
-                    <label class="flex items-center space-x-3 p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                        <input type="checkbox" id="hasBags" onchange="toggleVisibility('bagOptions', this.checked)" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                        <span class="text-sm font-bold text-lxj-dark">Bag Assistance</span>
-                    </label>
-                    <div id="bagOptions" class="hidden mt-2 ml-8 p-3 border-l-2 rounded-r">
-                        <label class="flex items-center space-x-2">
-                            <input type="checkbox" id="needsCart" class="form-checkbox h-4 w-4 text-lxj-gold rounded focus:ring-lxj-gold">
-                            <span class="text-xs font-bold text-lxj-gold uppercase tracking-wide">Require Baggage Cart</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="mt-5">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Transportation</label>
-                    <select id="transportType" onchange="toggleVisibility('transportName', this.value !== 'None')" class="w-full bg-white border border-gray-200 rounded px-4 py-3 mb-2 text-sm focus:outline-none focus:border-lxj-gold">
-                        <option value="None">None</option>
-                        <option value="Personal Vehicle">Personal Vehicle</option>
-                        <option value="Rental Car">Rental Car</option>
-                        <option value="Driver/Limo">Driver / Limo</option>
-                    </select>
-                    <input type="text" id="transportName" class="hidden w-full bg-white border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:border-lxj-gold" placeholder="Passenger Last Name">
-                </div>
-            </div>
-
-            <!-- 5. SERVICES -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay: 0.4s;">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-fuel-pump-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Services</h2>
-                </div>
-                <div class="space-y-2">
-                    <!-- Hangar -->
-                    <label class="flex items-center justify-between p-3 border border-gray-100 rounded bg-gray-50 hover:bg-white transition">
-                        <span class="text-sm font-bold text-lxj-gold uppercase tracking-wide">Request Hangar Space</span>
-                        <input type="checkbox" id="svcHangar" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                    </label>
-                    <!-- GPU -->
-                    <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                        <span class="text-sm font-medium text-lxj-dark">GPU</span>
-                        <input type="checkbox" id="svcGPU" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                    </label>
-                    <!-- Vacuum -->
-                    <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                        <span class="text-sm font-medium text-lxj-dark">Vacuum</span>
-                        <input type="checkbox" id="svcVacuum" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                    </label>
-                    <!-- Lav -->
-                    <div>
-                        <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                            <span class="text-sm font-medium text-lxj-dark">Lav Service</span>
-                            <input type="checkbox" id="svcLav" onchange="toggleVisibility('lavPanel', this.checked)" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                        </label>
-                        <div id="lavPanel" class="hidden mt-2 ml-4 p-3 bg-lxj-cream border-l-2 border-lxj-gold rounded-r">
-                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Fluid Back In?</label>
-                            <div class="flex"><input type="number" id="lavGallons" class="w-full p-2 border border-gray-200 rounded-l focus:outline-none focus:border-lxj-gold" placeholder="0"><span class="bg-gray-100 px-3 py-2 text-xs font-bold text-gray-500 border border-l-0 border-gray-200 rounded-r flex items-center">GALS</span></div>
-                        </div>
-                    </div>
-                    <!-- Fuel -->
-                    <div>
-                        <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                            <span class="text-sm font-medium text-lxj-dark">Fuel Required</span>
-                            <input type="checkbox" id="svcFuel" onchange="toggleVisibility('fuelPanel', this.checked)" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                        </label>
-                        <div id="fuelPanel" class="hidden mt-2 ml-4 p-3 bg-lxj-cream border-l-2 border-lxj-gold rounded-r">
-                            <!-- Panel Set/Add -->
-                            <div class="flex gap-2 mb-2">
-                                <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelMode" id="fuelPanelSet" value="panel" class="peer sr-only" checked="" onclick="toggleVisibility('fuelQtyDiv', false)">
-                                    <div id="fuelModePanelLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Panel Set</div>
-                                </label>
-                                <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelMode" id="fuelAdd" value="add" class="peer sr-only" onclick="toggleVisibility('fuelQtyDiv', true)">
-                                    <div id="fuelModeAddLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Add Gals</div>
-                                </label>
-                            </div>
-                            <!-- Positive/Negative (NEW) -->
-                            <div class="flex gap-2 mb-2">
-                                <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelPrist" id="fuelPos" value="Positive" class="peer sr-only" checked="">
-                                    <div id="fuelPristPosLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Positive</div>
-                                </label>
-                                <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelPrist" id="fuelNeg" value="Negative" class="peer sr-only">
-                                    <div id="fuelPristNegLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Negative</div>
-                                </label>
-                            </div>
-                            <div id="fuelQtyDiv" class="hidden">
-                                <div class="flex"><input type="tel" id="fuelGallons" class="w-full p-2 border border-gray-200 rounded-l focus:outline-none focus:border-lxj-gold" placeholder="Amount"><span class="bg-gray-100 px-3 py-2 text-xs font-bold text-gray-500 border border-l-0 border-gray-200 rounded-r flex items-center">GALS</span></div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Catering -->
-                    <div>
-                        <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
-                            <span class="text-sm font-medium text-lxj-dark">Catering Next Leg</span>
-                            <input type="checkbox" id="hasCatering" onchange="toggleVisibility('cateringPanel', this.checked)" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
-                        </label>
-                        <div id="cateringPanel" class="hidden mt-2 ml-4 p-3 bg-lxj-cream border-l-2 border-lxj-gold rounded-r">
-                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Ref / Order #</label>
-                            <input type="text" id="cateringOrder" class="w-full p-2 border border-gray-200 rounded focus:outline-none focus:border-lxj-gold" placeholder="#12345">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 6. LOYALTY -->
-            <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay: 0.5s;">
-                <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2">
-                    <i class="bi bi-credit-card-2-front-fill text-lxj-gold"></i>
-                    <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Rewards</h2>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Program</label>
-                    <select id="masterProgram" onchange="handleProgramChange()" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:border-lxj-gold">
-                        <option value="">-- Select Program --</option>
-                        <option value="Atlantic Rewards">Atlantic Rewards</option>
-                        <option value="Tailwins">Tailwins</option>
-                        <option value="AvTrip">AvTrip</option>
-                        <option value="Other">Other / Manual Entry</option>
-                    </select>
-                    <input type="text" id="otherProgramInput" class="hidden mt-2 w-full p-3 border border-gray-200 rounded focus:outline-none focus:border-lxj-gold" placeholder="Enter Program Name">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Number of Crew</label>
-                    <select id="numCrew" onchange="renderCrewInputs()" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:border-lxj-gold">
-                        <option value="0">None</option>
-                        <option value="1">1 Crew</option>
-                        <option value="2">2 Crew</option>
-                        <option value="3">3 Crew</option>
-                    </select>
-                </div>
-                <div id="crewContainer" class="mt-4 space-y-3"></div>
-            </div>
-            <div class="h-24"></div>
-        </form>
+        <button type="button" id="adminPageBtn" class="bg-white border border-gray-300 text-lxj-dark px-4 py-2 rounded font-bold uppercase text-xs tracking-wider hover:bg-gray-50 transition-colors">Admin</button>
+      </div>
     </div>
+  </header>
 
-    <!-- FOOTER ACTION -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200 p-4 z-50">
+  <div class="max-w-xl mx-auto px-4 pt-6">
+    <form id="arrivalForm" autocomplete="off">
+      <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in">
+        <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2"><i class="bi bi-airplane-fill text-lxj-gold"></i><h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Aircraft</h2></div>
+        <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Tail Number</label>
+        <div class="flex items-center">
+          <span class="bg-lxj-dark text-lxj-gold px-4 py-3 rounded-l border border-lxj-dark font-black font-mono">N</span>
+          <input type="tel" id="tailDigits" class="w-full bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" maxlength="5" placeholder="123AB" />
+        </div>
+      </div>
+
+      <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay:0.1s">
+        <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2"><i class="bi bi-geo-alt-fill text-lxj-gold"></i><h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Destination</h2></div>
+        <div class="mb-5">
+          <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">ICAO Code</label>
+          <div class="flex gap-2 mb-2">
+            <input type="text" id="icaoCode" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark font-bold uppercase focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="e.g. KTEB" maxlength="4" />
+            <button type="button" id="searchBtn" class="bg-white border border-gray-300 text-lxj-dark px-5 py-3 rounded font-bold uppercase text-xs tracking-wider hover:bg-gray-50 transition-colors">Search</button>
+          </div>
+        </div>
+        <div id="tzSelectDiv" class="hidden mb-5 bg-lxj-cream p-4 rounded border-l-4 border-lxj-gold">
+          <label class="block text-[10px] font-bold tracking-widest text-lxj-gold uppercase mb-2">Unknown Airport - Select Time Zone</label>
+          <select id="manualTz" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:border-lxj-gold transition-all">
+            <option value="local">Assume Local Time</option>
+            <option value="America/New_York">US Eastern ET</option>
+            <option value="America/Chicago">US Central CT</option>
+            <option value="America/Denver">US Mountain MT</option>
+            <option value="America/Los_Angeles">US Pacific PT</option>
+            <option value="UTC">Zulu / UTC</option>
+          </select>
+        </div>
+        <div id="fboSection" class="hidden mb-4">
+          <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Select FBO</label>
+          <select id="fboSelect" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all mb-3">
+            <option value="">-- Choose --</option>
+          </select>
+          <input type="email" id="fboEmail" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="FBO Email Address" />
+        </div>
+      </div>
+
+      <div class="bg-lxj-card rounded-lg shadow-lxj border-t-4 border-lxj-gold p-6 mb-6 fade-in" style="animation-delay:0.2s">
+        <div class="flex items-center gap-2 mb-6 border-b border-gray-100 pb-2"><i class="bi bi-clock-fill text-lxj-gold"></i><h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Schedule</h2></div>
+        <div class="mb-5">
+          <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">ETA</label>
+          <input type="time" id="etaInput" class="w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" />
+        </div>
+        <div class="mb-5">
+          <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">ETD</label>
+          <input type="time" id="etdInput" class="w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" />
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200 p-4 z-50">
         <div class="max-w-xl mx-auto">
-            <button type="button" onclick="draftEmail()" class="w-full bg-lxj-dark text-lxj-gold font-black uppercase tracking-[0.15em] py-4 rounded shadow-lg hover:bg-black hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-3">
-                <i class="bi bi-send-fill"></i>
-                Draft Email
-            </button>
+          <button type="button" id="draftBtn" class="w-full bg-lxj-dark text-lxj-gold font-black uppercase tracking-[0.15em] py-4 rounded shadow-lg hover:bg-black transition-all flex items-center justify-center gap-3"><i class="bi bi-send-fill"></i>Draft Email</button>
         </div>
-    </div>
+      </div>
+    </form>
+  </div>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // Force inputs to text type when not empty (shows 24h format clearly)
-        function handleTimeBlur(input) { 
-            if (input.value) { input.type = 'text'; } 
-            else { input.type = 'text'; } 
-        }
+  <script>
+    const fboDB = {
+      KTEB: [
+        { name: 'Signature Flight Support', email: 'teb@signatureflight.com' },
+        { name: 'Atlantic Aviation', email: 'teb@atlanticaviation.com' },
+        { name: 'Jet Aviation', email: 'teb@jetaviation.com' }
+      ],
+      KVNY: [
+        { name: 'Clay Lacy', email: 'vny@claylacy.com' },
+        { name: 'Signature West', email: 'vnywest@signatureflight.com' }
+      ]
+    };
 
-        // Live Clock Updates
-        function updateClocks() {
-            const now = new Date();
-            const zulu = now.toISOString().substr(11, 5);
-            const local = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
-            document.getElementById('clockZulu').innerText = zulu;
-            document.getElementById('clockLocal').innerText = local;
-        }
-        setInterval(updateClocks, 1000); 
-        updateClocks();
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById('clockZulu').innerText = now.toISOString().substr(11, 5);
+      document.getElementById('clockLocal').innerText = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateClocks, 1000); updateClocks();
 
-        // Tab Switching Logic
-        document.querySelectorAll('[data-bs-toggle="tab"]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.nav-link').forEach(b => { 
-                    b.classList.remove('text-lxj-gold', 'border-b-2', 'border-lxj-gold'); 
-                    b.classList.add('text-gray-400'); 
-                });
-                e.target.classList.remove('text-gray-400'); 
-                e.target.classList.add('text-lxj-gold', 'border-b-2', 'border-lxj-gold');
-                const targetId = e.target.getAttribute('data-bs-target').substring(1);
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-                document.getElementById(targetId).classList.remove('hidden');
-            });
+    function toggleVisibility(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+    }
+
+    function handleFboSelect() {
+      const select = document.getElementById('fboSelect');
+      const val = select.value;
+      const emailInput = document.getElementById('fboEmail');
+      if (val === 'manual') {
+        emailInput.value = '';
+        emailInput.focus();
+      } else {
+        emailInput.value = val;
+      }
+    }
+
+    async function recordSubmission(icao, name, email, phone = '') {
+      if (!icao || !email) return;
+      try {
+        await fetch('/api/fbos-submission', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ icao, name, email, phone })
         });
+      } catch (error) {
+        console.error('Failed to record FBO submission', error);
+      }
+    }
 
-        // Config Data
-        const fboDB = { "KTEB": [{ name: "Signature Flight Support", email: "teb@signatureflight.com" },{ name: "Atlantic Aviation", email: "teb@atlanticaviation.com" },{ name: "Jet Aviation", email: "jetteb@jetaviation.com" }], "KVNY": [{ name: "Clay Lacy", email: "vny@claylacy.com" },{ name: "Signature West", email: "vnywest@signatureflight.com" }]};
-        const NICHOLASAIR_FBOS = { "KAPF": "allapf@flexjet.com", "KDAL": "oe.dallas@flexjet.com", "KHPN": "oe.whiteplains@flexjet.com", "KTEB": "oe.teb@flexjet.com", "KVNY": "oe.vannuys@flexjet.com", "KCGF": "aircraftsupport@onesky.com", "KSBN": "aircraftsupport@onesky.com", "KSFB": "aircraftsupport@onesky.com" };
-        
-        // Search Logic
-        async function lookupAirport() {
-            const icao = document.getElementById('icaoCode').value.toUpperCase();
-            const select = document.getElementById('fboSelect');
-            const btn = document.getElementById('searchBtn');
-            const tzDiv = document.getElementById('tzSelectDiv');
-            
-            const originalBtnText = btn.innerHTML;
-            btn.innerHTML = '...'; 
-            btn.disabled = true; 
-            select.innerHTML = '<option value="">Searching...</option>';
-            toggleVisibility('fboSection', true); 
-            tzDiv.classList.add('hidden');
-
-            try {
-                // Fetch standard data
-                const response = await fetch(`/api/get-fbos?icao=${icao}`);
-                
-                // Reset Dropdown
-                select.innerHTML = '<option value="">-- Select FBO --</option>';
-                
-                // 1. ADD NICHOLASAIR FBO (If applicable, insert at top)
-                if (NICHOLASAIR_FBOS[icao]) {
-                    select.add(new Option(`NICHOLASAIR Private Terminal (${NICHOLASAIR_FBOS[icao]})`, NICHOLASAIR_FBOS[icao]));
-                }
-
-                if (response.ok) {
-                    const data = await response.json();
-                    
-                    // Handle Timezone
-                    if (data.timezone) { window.currentDestTz = data.timezone; } 
-                    else { window.currentDestTz = null; tzDiv.classList.remove('hidden'); }
-                    
-                    // Enable Inputs
-                    ['modeLocal', 'modeZulu', 'etaMinutes', 'etaInput', 'etdInput', 'quickTurn'].forEach(id => document.getElementById(id).disabled = false);
-                    document.getElementById('etaInput').placeholder = "Tap to set time"; 
-                    document.getElementById('etdInput').placeholder = "Tap to set time";
-
-                    // 2. ADD SCRAPED FBOS
-                    if (data.fbos && data.fbos.length > 0) { 
-                        data.fbos.forEach(fbo => { select.add(new Option(`${fbo.name} (${fbo.email})`, fbo.email)); }); 
-                    } else if (!NICHOLASAIR_FBOS[icao]) {
-                        // Only alert if no NICHOLASAIR AND no Scraped results
-                        alert(`No FBO emails found for ${icao}. Please enter manually.`); 
-                        document.getElementById('fboEmail').focus(); 
-                    }
-                    
-                    // 3. ADD MANUAL
-                    select.add(new Option("Other / Manual Entry", "manual"));
-
-                } else { 
-                    // Fallback to local DB logic (but keep NICHOLASAIR option if found)
-                    fallbackToLocalDB(icao, select); 
-                    tzDiv.classList.remove('hidden'); 
-                    ['modeLocal', 'modeZulu', 'etaMinutes', 'etaInput', 'etdInput', 'quickTurn'].forEach(id => document.getElementById(id).disabled = false); 
-                }
-            } catch (error) { 
-                console.error("JS Error:", error); 
-                fallbackToLocalDB(icao, select); 
-                tzDiv.classList.remove('hidden'); 
-                ['modeLocal', 'modeZulu', 'etaMinutes', 'etaInput', 'etdInput', 'quickTurn'].forEach(id => document.getElementById(id).disabled = false); 
-            } finally { 
-                btn.innerHTML = originalBtnText; 
-                btn.disabled = false; 
-            }
+    async function lookupAirport() {
+      const icao = document.getElementById('icaoCode').value.toUpperCase().trim();
+      const select = document.getElementById('fboSelect');
+      const btn = document.getElementById('searchBtn');
+      const tzDiv = document.getElementById('tzSelectDiv');
+      if (!icao || icao.length !== 4) return;
+      const original = btn.innerHTML;
+      btn.innerHTML = 'Searching...';
+      btn.disabled = true;
+      select.innerHTML = '<option value="">-- Select FBO --</option>';
+      toggleVisibility('fboSection', true);
+      tzDiv.classList.add('hidden');
+      try {
+        const response = await fetch(`/api/get-fbos?icao=${icao}`);
+        if (response.ok) {
+          const data = await response.json();
+          window.currentDestTz = data.timezone || null;
+          if (data.timezone) tzDiv.classList.remove('hidden');
+          if (data.fbos && data.fbos.length > 0) {
+            data.fbos.forEach(fbo => select.add(new Option(fbo.name, fbo.email || '', false, false)));
+          } else {
+            fallbackToLocalDB(icao, select);
+          }
+        } else {
+          fallbackToLocalDB(icao, select);
+          tzDiv.classList.remove('hidden');
         }
+      } catch (error) {
+        console.error('JS Error', error);
+        fallbackToLocalDB(icao, select);
+        tzDiv.classList.remove('hidden');
+      } finally {
+        select.add(new Option('Other Manual Entry', 'manual'));
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }
+    }
 
-        function fallbackToLocalDB(icao, select) {
-            // NOTE: If NICHOLASAIR FBO exists, lookupAirport has already added it before calling this if used in error flow.
-            // However, if we enter this block, we need to make sure we don't wipe it out if we want to be safe.
-            // Simple approach: Re-build list.
-            
-            select.innerHTML = '<option value="">-- Select FBO --</option>';
-            
-            if (NICHOLASAIR_FBOS[icao]) {
-                select.add(new Option(`NICHOLASAIR Private Terminal (${NICHOLASAIR_FBOS[icao]})`, NICHOLASAIR_FBOS[icao]));
-            }
+    function fallbackToLocalDB(icao, select) {
+      select.innerHTML = '<option value="">-- Select FBO --</option>';
+      if (fboDB[icao]) {
+        fboDB[icao].forEach(fbo => select.add(new Option(fbo.name, fbo.email)));
+      } else {
+        document.getElementById('fboEmail').focus();
+      }
+    }
 
-            if (fboDB[icao]) { 
-                fboDB[icao].forEach(fbo => select.add(new Option(fbo.name, fbo.email))); 
-            } else if (!NICHOLASAIR_FBOS[icao]) {
-                document.getElementById('fboEmail').focus(); 
-            }
-            select.add(new Option("Other / Manual Entry", "manual"));
-        }
+    function draftEmail() {
+      const tail = (document.getElementById('tailDigits').value || '').trim().toUpperCase();
+      const icao = document.getElementById('icaoCode').value.toUpperCase().trim();
+      const email = document.getElementById('fboEmail').value.trim();
+      const eta = document.getElementById('etaInput').value;
+      const etd = document.getElementById('etdInput').value;
+      const fboSelect = document.getElementById('fboSelect');
+      const selectedName = fboSelect?.options?.[fboSelect.selectedIndex]?.text || 'Manual Entry';
+      if (!icao || !email) {
+        alert('Please enter ICAO and FBO email first.');
+        return;
+      }
+      recordSubmission(icao, selectedName === 'Other Manual Entry' ? 'Manual Entry' : selectedName, email);
+      const subject = encodeURIComponent(`Arrival Notification N${tail || 'UNKNOWN'} ${icao}`);
+      const body = encodeURIComponent(`Aircraft: N${tail || 'UNKNOWN'}\nDestination: ${icao}\nFBO: ${selectedName}\nETA: ${eta || 'TBD'}\nETD: ${etd || 'TBD'}\n`);
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    }
 
-        // Helpers
-        function toggleVisibility(id, show) { 
-            const el = document.getElementById(id); 
-            if (show) el.classList.remove('hidden'); 
-            else el.classList.add('hidden'); 
-        }
-        function handleFboSelect() { 
-            const val = document.getElementById('fboSelect').value; 
-            const emailInput = document.getElementById('fboEmail'); 
-            if (val === 'manual') { emailInput.value = ""; emailInput.focus(); } 
-            else { emailInput.value = val; } 
-        }
-        function handleProgramChange() { 
-            const prog = document.getElementById('masterProgram').value; 
-            toggleVisibility('otherProgramInput', prog === 'Other'); 
-        }
-        function renderCrewInputs() { 
-            const count = parseInt(document.getElementById('numCrew').value); 
-            const container = document.getElementById('crewContainer'); 
-            container.innerHTML = ''; 
-            for(let i=1; i<=count; i++) { 
-                const html = `<div class="pb-3 border-b border-gray-100 loyalty-row"><label class="text-[10px] text-lxj-gold font-bold uppercase mb-1 block">Crew Member ${i}</label><div class="grid grid-cols-2 gap-2"><input type="text" class="form-control crew-name w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:border-lxj-gold" placeholder="Full Name"><input type="text" class="form-control crew-acct w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:border-lxj-gold" placeholder="Account #"></div></div>`; 
-                container.insertAdjacentHTML('beforeend', html); 
-            } 
-        }
-        function getDestTimezone() { 
-            if (window.currentDestTz) return window.currentDestTz; 
-            const manual = document.getElementById('manualTz').value; 
-            return manual === 'local' ? undefined : manual; 
-        }
-
-        function parseUtcOffset(tz) {
-            if (!tz || typeof tz !== 'string') return null;
-            const normalized = tz.trim().toUpperCase().replace(/UTC\s*/, 'UTC');
-            const match = normalized.match(/^UTC([+-])(\d{1,2})(?::?(\d{2}))?$/);
-            if (!match) return null;
-
-            const sign = match[1] === '-' ? -1 : 1;
-            const hours = parseInt(match[2], 10) || 0;
-            const minutes = parseInt(match[3] || '0', 10) || 0;
-            return sign * ((hours * 60) + minutes);
-        }
-
-        function getTimePartsInOffset(offsetMinutes, date = new Date()) {
-            const utcMillis = date.getTime() + (date.getTimezoneOffset() * 60000);
-            const target = new Date(utcMillis + (offsetMinutes * 60000));
-            return {
-                hours: String(target.getUTCHours()).padStart(2, '0'),
-                minutes: String(target.getUTCMinutes()).padStart(2, '0')
-            };
-        }
-
-        function getDestNow() { 
-            const tz = getDestTimezone();
-            if (!tz) return new Date();
-
-            const offsetMinutes = parseUtcOffset(tz);
-            if (offsetMinutes !== null) {
-                const now = new Date();
-                const utcMillis = now.getTime() + (now.getTimezoneOffset() * 60000);
-                return new Date(utcMillis + (offsetMinutes * 60000));
-            }
-
-            try {
-                const destTimeStr = new Date().toLocaleString('en-US', { timeZone: tz });
-                return new Date(destTimeStr);
-            } catch (e) {
-                console.warn('Invalid timezone, falling back to local:', tz);
-                return new Date();
-            }
-        }
-        
-        // Time Calculations
-        function calculateEtaFromMinutes() { 
-            const minInput = document.getElementById('etaMinutes').value; 
-            const display = document.getElementById('calcEtaDisplay'); 
-            if (!minInput) { display.classList.add('hidden'); return; } 
-            
-            const mins = parseInt(minInput); 
-            if (isNaN(mins)) return; 
-            
-            const now = new Date(); 
-            const arrivalDate = new Date(now.getTime() + mins * 60000); 
-            const tz = getDestTimezone(); 
-            const mode = document.querySelector('input[name="timeMode"]:checked').value; 
-            
-            let timeStr, suffix; 
-            if (mode === 'zulu') { 
-                timeStr = `${String(arrivalDate.getUTCHours()).padStart(2,'0')}:${String(arrivalDate.getUTCMinutes()).padStart(2,'0')}`; 
-                suffix = "Z"; 
-            } else { 
-                if (tz) { 
-                    const offsetMinutes = parseUtcOffset(tz);
-                    if (offsetMinutes !== null) {
-                        const parts = getTimePartsInOffset(offsetMinutes, arrivalDate);
-                        timeStr = `${parts.hours}:${parts.minutes}`;
-                        suffix = 'LCL';
-                    } else {
-                        try { 
-                            timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }); 
-                            suffix = 'LCL'; 
-                        } catch(e) { 
-                            timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
-                            suffix = 'LCL'; 
-                        }
-                    }
-                } else { 
-                    timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
-                    suffix = "LCL"; 
-                } 
-            } 
-            display.innerText = `Calculated: ${timeStr} ${suffix}`; 
-            display.classList.remove('hidden'); 
-        }
-        function updateTimeCalculations() { calculateEtaFromMinutes(); }
-
-        // Date Logic (Handles Midnight)
-        function resolveDateTime(timeStr, relativeToDate, isEtd = false) {
-            if (!timeStr) return null;
-            const [h, m] = timeStr.split(':').map(Number);
-            const resolvedDate = new Date(relativeToDate);
-            resolvedDate.setHours(h, m, 0, 0);
-            
-            // If ETD is earlier than ETA, assume next day
-            if (isEtd && resolvedDate < relativeToDate) { 
-                resolvedDate.setDate(resolvedDate.getDate() + 1); 
-            }
-            // If ETA is drastically in the past relative to now, assume next day
-            else if (!isEtd && (relativeToDate - resolvedDate) > (6 * 60 * 60 * 1000)) { 
-                resolvedDate.setDate(resolvedDate.getDate() + 1); 
-            }
-            return resolvedDate;
-        }
-
-        // RESET APP FUNCTION (Clean logic)
-        function resetApp() {
-            const form = document.getElementById('arrivalForm');
-            if (form) form.reset();
-            
-            // Hide Panels
-            toggleVisibility('fboSection', false);
-            toggleVisibility('tzSelectDiv', false);
-            toggleVisibility('bagOptions', false);
-            toggleVisibility('lavPanel', false);
-            toggleVisibility('fuelPanel', false);
-            toggleVisibility('cateringPanel', false);
-            toggleVisibility('otherProgramInput', false);
-            toggleVisibility('transportName', false);
-            
-            // Clear Dynamic HTML
-            document.getElementById('crewContainer').innerHTML = '';
-            document.getElementById('calcEtaDisplay').classList.add('hidden');
-            
-            // Disable Inputs
-            ['modeLocal', 'modeZulu', 'etaMinutes', 'etaInput', 'etdInput', 'quickTurn'].forEach(id => {
-                document.getElementById(id).disabled = true;
-            });
-            
-            // Clear Globals
-            window.currentDestTz = null;
-        }
-
-        // Email Draft Logic
-        function draftEmail() {
-            const digits = document.getElementById('tailDigits').value; 
-            if (digits.length !== 3) { alert("Enter 3 digits for Tail Number"); return; }
-            const tail = `N${digits}N`; 
-            const fboEmail = document.getElementById('fboEmail').value; 
-            if (!fboEmail) { alert("Enter FBO Email Address"); return; }
-            
-            const mode = document.querySelector('input[name="timeMode"]:checked').value; 
-            const suffix = (mode === 'zulu') ? "Z" : "L";
-            
-            // ETA Logic
-            let etaFinal = "TBD"; 
-            let etaDateObj = null; 
-            const destNow = getDestNow();
-            
-            if (!document.getElementById('panel-minutes').classList.contains('hidden')) { 
-                const disp = document.getElementById('calcEtaDisplay').innerText; 
-                etaFinal = disp ? disp.replace('Calculated: ', '') : "TBD"; 
-                const mins = parseInt(document.getElementById('etaMinutes').value) || 0; 
-                etaDateObj = new Date(destNow.getTime() + mins * 60000); 
-            } else { 
-                const val = document.getElementById('etaInput').value; 
-                if (val) { 
-                    etaDateObj = resolveDateTime(val, destNow, false); 
-                    if ((destNow - etaDateObj) > (15 * 60000)) { 
-                        if(!confirm(`ETA (${val}) appears to be in the past. Continue?`)) return; 
-                    } 
-                    etaFinal = val + " " + suffix; 
-                } 
-            }
-            etaFinal = etaFinal.replace(/\s*\(.*?\)/g, '').trim();
-            
-            // ETD Logic
-            let etdFinal = "TBD"; 
-            const etdVal = document.getElementById('etdInput').value; 
-            if (etdVal) { 
-                const referenceDate = etaDateObj || destNow; 
-                const etdDateObj = resolveDateTime(etdVal, referenceDate, true); 
-                if (etdDateObj < destNow) { 
-                    if(!confirm(`ETD (${etdVal}) appears to be in the past. Continue?`)) return; 
-                } 
-                etdFinal = etdVal + " " + suffix; 
-            }
-
-            const quickTurn = document.getElementById('quickTurn').checked ? "*** QUICK TURN ***" : "Not a Quick Turn";
-            const paxRaw = document.querySelector('input[name="paxStatus"]:checked').value; 
-            const paxStatus = (paxRaw === "Empty / Ferry") ? "No Pax" : "Pax";
-
-            // Services Logic
-            let svcs = [];
-            if (document.getElementById('svcHangar').checked) svcs.push("*** HANGAR SPACE REQUESTED (If Available) ***");
-            if (document.getElementById('svcGPU').checked) svcs.push("GPU");
-            if (document.getElementById('svcVacuum').checked) svcs.push("Vacuum");
-            if (document.getElementById('svcLav').checked) { 
-                const lGals = document.getElementById('lavGallons').value; 
-                svcs.push(lGals ? `LAV (${lGals} Gals Back In)` : "LAV (No Fluid Back)"); 
-            }
-            if (document.getElementById('svcFuel').checked) { 
-                const fMode = document.querySelector('input[name="fuelMode"]:checked').value; 
-                const fPrist = document.querySelector('input[name="fuelPrist"]:checked').value;
-                let fMsg = (fMode === 'panel') ? "FUEL: Panel Set" : `FUEL: Add ${document.getElementById('fuelGallons').value} Gallons`; 
-                svcs.push(`${fMsg} (${fPrist})`);
-            }
-            const svcStr = svcs.length ? "%0D%0A- " + svcs.join("%0D%0A- ") : " None";
-
-            // Ground Logic
-            let bagStr = "No Assistance Needed"; 
-            if (document.getElementById('hasBags').checked) { 
-                bagStr = document.getElementById('needsCart').checked ? "Assistance Required (Need Cart)" : "Assistance Required (No Cart)"; 
-            }
-            
-            let trans = document.getElementById('transportType').value; 
-            if (trans !== 'None') { 
-                trans += ` (Name: ${document.getElementById('transportName').value})`; 
-                trans += ". *** PULL VEHICLE PLANESIDE IF POSSIBLE ***"; 
-            }
-            
-            let catStr = "None"; 
-            if (document.getElementById('hasCatering').checked) catStr = `Ref #${document.getElementById('cateringOrder').value}`;
-
-            // Loyalty Logic
-            let loyalty = ""; 
-            let masterProg = document.getElementById('masterProgram').value; 
-            if (masterProg === 'Other') masterProg = document.getElementById('otherProgramInput').value;
-            
-            const rows = document.querySelectorAll('.loyalty-row'); 
-            if (masterProg && rows.length > 0) { 
-                rows.forEach((row, i) => { 
-                    const name = row.querySelector('.crew-name').value; 
-                    const acct = row.querySelector('.crew-acct').value; 
-                    if (name) { loyalty += `%0D%0A   - Crew ${i+1}: ${masterProg} | ${name} | ${acct}`; }
-                }); 
-            }
-
-            // Construct Email
-            const subject = `${tail} - ARRIVAL NOTICE`;
-            const lines = [
-                'Good Day,',
-                '',
-                `Arrival details for ${tail}:`,
-                '================================',
-                `STATUS:   ${paxStatus}`,
-                `TURN:     ${quickTurn}`,
-                '--------------------------------',
-                `ETA:      ${etaFinal}`,
-                `ETD:      ${etdFinal}`,
-                '--------------------------------',
-                'SERVICES:'
-            ];
-
-            if (svcs.length) {
-                svcs.forEach(item => lines.push(`- ${item}`));
-            } else {
-                lines.push('None');
-            }
-
-            lines.push('--------------------------------');
-            lines.push('GROUND SUPPORT:');
-            lines.push(`- Bags: ${bagStr}`);
-            lines.push(`- Transportation: ${trans}`);
-            lines.push(`- Catering: ${catStr}`);
-            lines.push('--------------------------------');
-
-            if (loyalty) {
-                lines.push('CREW LOYALTY:');
-                const loyaltyRows = loyalty.split('%0D%0A').filter(Boolean).map(v => decodeURIComponent(v));
-                loyaltyRows.forEach(row => lines.push(row));
-                lines.push('--------------------------------');
-            }
-
-            lines.push('*** PLEASE CONFIRM RECEIPT ***');
-            lines.push('');
-            lines.push('Thank you,');
-            lines.push(`Crew of ${tail}`);
-
-            const bodyText = lines.join('\r\n');
-            const mailtoUrl = `mailto:${encodeURIComponent(fboEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-
-            // Reliable mailto launch sequence for deployed https pages.
-            const launchMailto = (url) => {
-                const a = document.createElement('a');
-                a.href = url;
-                a.target = '_self';
-                a.rel = 'noopener';
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            };
-
-            launchMailto(mailtoUrl);
-            setTimeout(() => {
-                if (document.visibilityState === 'visible') {
-                    window.location.assign(mailtoUrl);
-                }
-            }, 250);
-            setTimeout(() => {
-                if (document.visibilityState === 'visible' && window.top) {
-                    window.top.location.href = mailtoUrl;
-                }
-            }, 700);
-
-            // Reset Form after 1 second
-            setTimeout(resetApp, 1000);
-        }
-
-        function updateFuelSelectionStyles() {
-            const map = [
-                ['fuelPanelSet', 'fuelModePanelLabel'],
-                ['fuelAdd', 'fuelModeAddLabel'],
-                ['fuelPos', 'fuelPristPosLabel'],
-                ['fuelNeg', 'fuelPristNegLabel'],
-            ];
-            map.forEach(([inputId, labelId]) => {
-                const input = document.getElementById(inputId);
-                const label = document.getElementById(labelId);
-                if (!input || !label) return;
-                label.classList.toggle('fuel-option-active', input.checked);
-            });
-        }
-
-        ['fuelPanelSet', 'fuelAdd', 'fuelPos', 'fuelNeg'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.addEventListener('change', updateFuelSelectionStyles);
-        });
-        updateFuelSelectionStyles();
-
-        // Page Show Reset (e.g. Navigating back)
-        window.addEventListener('pageshow', () => {
-            resetApp();
-            updateFuelSelectionStyles();
-        });
-    </script>
-
-
-
-</body></html>
+    document.getElementById('adminPageBtn').addEventListener('click', () => { window.location.href = '/admin.html'; });
+    document.getElementById('searchBtn').addEventListener('click', lookupAirport);
+    document.getElementById('fboSelect').addEventListener('change', handleFboSelect);
+    document.getElementById('draftBtn').addEventListener('click', draftEmail);
+  </script>
+</body>
+</html>
