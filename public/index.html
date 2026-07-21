@@ -526,6 +526,47 @@
             const manual = document.getElementById('manualTz').value; 
             return manual === 'local' ? undefined : manual; 
         }
+
+        function parseUtcOffset(tz) {
+            if (!tz || typeof tz !== 'string') return null;
+            const normalized = tz.trim().toUpperCase().replace(/UTC\s*/, 'UTC');
+            const match = normalized.match(/^UTC([+-])(\d{1,2})(?::?(\d{2}))?$/);
+            if (!match) return null;
+
+            const sign = match[1] === '-' ? -1 : 1;
+            const hours = parseInt(match[2], 10) || 0;
+            const minutes = parseInt(match[3] || '0', 10) || 0;
+            return sign * ((hours * 60) + minutes);
+        }
+
+        function getTimePartsInOffset(offsetMinutes, date = new Date()) {
+            const utcMillis = date.getTime() + (date.getTimezoneOffset() * 60000);
+            const target = new Date(utcMillis + (offsetMinutes * 60000));
+            return {
+                hours: String(target.getUTCHours()).padStart(2, '0'),
+                minutes: String(target.getUTCMinutes()).padStart(2, '0')
+            };
+        }
+
+        function getDestNow() { 
+            const tz = getDestTimezone();
+            if (!tz) return new Date();
+
+            const offsetMinutes = parseUtcOffset(tz);
+            if (offsetMinutes !== null) {
+                const now = new Date();
+                const utcMillis = now.getTime() + (now.getTimezoneOffset() * 60000);
+                return new Date(utcMillis + (offsetMinutes * 60000));
+            }
+
+            try {
+                const destTimeStr = new Date().toLocaleString('en-US', { timeZone: tz });
+                return new Date(destTimeStr);
+            } catch (e) {
+                console.warn('Invalid timezone, falling back to local:', tz);
+                return new Date();
+            }
+        }
         
         // Time Calculations
         function calculateEtaFromMinutes() { 
@@ -547,13 +588,20 @@
                 suffix = "Z"; 
             } else { 
                 if (tz) { 
-                    try { 
-                        timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }); 
-                        suffix = "LCL"; 
-                    } catch(e) { 
-                        timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
-                        suffix = "LCL"; 
-                    } 
+                    const offsetMinutes = parseUtcOffset(tz);
+                    if (offsetMinutes !== null) {
+                        const parts = getTimePartsInOffset(offsetMinutes, arrivalDate);
+                        timeStr = `${parts.hours}:${parts.minutes}`;
+                        suffix = 'LCL';
+                    } else {
+                        try { 
+                            timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }); 
+                            suffix = 'LCL'; 
+                        } catch(e) { 
+                            timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
+                            suffix = 'LCL'; 
+                        }
+                    }
                 } else { 
                     timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`; 
                     suffix = "LCL"; 
@@ -580,14 +628,6 @@
                 resolvedDate.setDate(resolvedDate.getDate() + 1); 
             }
             return resolvedDate;
-        }
-        function getDestNow() { 
-            const tz = getDestTimezone(); 
-            if (tz) { 
-                const destTimeStr = new Date().toLocaleString("en-US", { timeZone: tz }); 
-                return new Date(destTimeStr); 
-            } 
-            return new Date(); 
         }
 
         // RESET APP FUNCTION (Clean logic)

@@ -154,8 +154,8 @@ async function fetchAirnavFbos(icao) {
   });
 
   let timezone = null;
-  const tzMatch = html.match(/UTC\s*-?\+?\d{1,2}/i);
-  if (tzMatch) timezone = tzMatch[0];
+  const tzMatch = html.match(/UTC\s*[+-]\s*\d{1,2}(?::\d{2})?/i);
+  if (tzMatch) timezone = tzMatch[0].replace(/\s+/g, '');
 
   return { fbos: deduped, timezone };
 }
