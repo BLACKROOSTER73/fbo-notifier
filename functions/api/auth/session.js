@@ -1,9 +1,16 @@
-import { getSession } from '../_auth.js';
+// functions/api/auth/session.js
+// GET /api/auth/session -> returns current session state
 
-export async function onRequestGet({ request, env }) {
-  const session = await getSession(request, env);
-  return new Response(JSON.stringify({ authenticated: !!session, user: session?.username || null }), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  });
+import { readSession } from '../_auth.js';
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const session = await readSession(request, env);
+
+  return new Response(
+    JSON.stringify(
+      session ? { authenticated: true, user: session.user } : { authenticated: false, user: null }
+    ),
+    { status: 200, headers: { 'content-type': 'application/json' } }
+  );
 }
