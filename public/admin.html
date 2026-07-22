@@ -239,6 +239,16 @@
   document.getElementById('adminPassword').addEventListener('keydown', (event) => { if (event.key === 'Enter') doLogin(); });
   logoutBtn.addEventListener('click', doLogout);
   document.getElementById('refreshQueueBtn').addEventListener('click', refreshQueue);
+  document.getElementById('purgeRejectedBtn').addEventListener('click', async () => {
+    const output = document.getElementById('authOutput');
+    try {
+      const data = await api('/api/fbos-cleanup', 'POST');
+      output.textContent = `Purged ${data.deleted || 0} rejected submissions older than 30 days.`;
+      await refreshQueue();
+    } catch (error) {
+      output.textContent = `Cleanup error: ${error.message}`;
+    }
+  });
   document.getElementById('saveCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'POST', editorPayload()).then(refreshCustomList));
   document.getElementById('deleteCustomBtn').addEventListener('click', () => runEditorAction('/api/fbos-custom', 'DELETE', editorPayload()).then(refreshCustomList));
   document.getElementById('ignoreEntryBtn').addEventListener('click', () => runEditorAction('/api/fbos-ignore', 'POST', editorPayload()));
