@@ -137,7 +137,7 @@
 
   window.SteelJetAuth.subscribe((state) => {
     setAuthUi(state);
-    if (state.authenticated) { refreshQueue(); refreshCustomList(); }
+    if (state.authenticated) { refreshQueue(); }
   });
 
   async function doLogin() {
