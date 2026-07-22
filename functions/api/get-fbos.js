@@ -20,8 +20,8 @@ export async function onRequestGet(context) {
   const url = new URL(request.url);
   const icao = (url.searchParams.get('icao') || '').toUpperCase().trim();
 
-  if (!icao || icao.length !== 4) {
-    return json({ error: 'Valid 4-letter ICAO code required' }, 400);
+  if (!icao || icao.length < 3 || icao.length > 4) {
+    return json({ error: 'Valid 3–4 character airport identifier required' }, 400);
   }
 
   try {

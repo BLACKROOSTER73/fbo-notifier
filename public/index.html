@@ -96,7 +96,7 @@
     <!-- HEADER -->
     <header class="sticky top-0 z-50 bg-lxj-dark border-b border-lxj-gold/30 shadow-lg">
         <div class="relative w-full px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-            <h1 class="text-white font-black tracking-wide uppercase text-xl font-sans">FBO NOTIFY</h1>
+            <h1 class="text-white font-black tracking-wide uppercase text-xl font-sans">FBO NOTIFICATION</h1>
             <button type="button" onclick="window.location.href='/admin.html'" class="absolute left-1/2 -translate-x-1/2 bg-white/10 border border-lxj-gold/30 text-lxj-gold px-3 py-2 rounded font-bold uppercase text-[10px] tracking-wider hover:bg-white/20 transition-colors">Admin</button>
             <div class="text-right flex flex-col justify-center items-end">
                 <div class="leading-none mb-1 text-lxj-gold font-mono font-bold text-xl">
@@ -136,10 +136,11 @@
                 </div>
                 <div class="mb-5">
                     <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">ICAO Code</label>
-                    <div class="flex gap-2 mb-2">
-                        <input type="text" id="icaoCode" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark font-bold uppercase focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="e.g. KTEB" maxlength="4">
+                    <div class="flex gap-2 mb-1">
+                        <input type="text" id="icaoCode" class="w-full bg-white border border-gray-200 rounded px-4 py-3 text-lxj-dark font-bold uppercase focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="e.g. KTEB or 1A5" maxlength="4">
                         <button type="button" id="searchBtn" onclick="lookupAirport()" class="bg-white border border-gray-300 text-lxj-dark px-5 py-3 rounded font-bold uppercase text-xs tracking-wider hover:bg-gray-50 transition-colors">Search</button>
                     </div>
+                    <p class="text-[10px] text-gray-500 font-sans tracking-widest uppercase">Accepts 3–4 character identifiers (ICAO or local FAA).</p>
                 </div>
 
                 <div id="tzSelectDiv" class="hidden mb-5 bg-lxj-cream p-4 rounded border-l-4 border-lxj-gold">
@@ -294,11 +295,11 @@
                             </div>
                             <div class="flex gap-2 mb-2">
                                 <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelPrist" id="fuelPos" value="Positive" class="peer sr-only">
+                                    <input type="radio" name="fuelPrist" id="fuelPos" value="Positive" class="peer sr-only" checked="">
                                     <div id="fuelPristPosLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Positive</div>
                                 </label>
                                 <label class="flex-1 cursor-pointer">
-                                    <input type="radio" name="fuelPrist" id="fuelNeg" value="Negative" class="peer sr-only" checked="">
+                                    <input type="radio" name="fuelPrist" id="fuelNeg" value="Negative" class="peer sr-only">
                                     <div id="fuelPristNegLabel" class="text-center py-2 text-xs font-bold border border-gray-300 rounded bg-white text-gray-500 peer-checked:bg-lxj-dark peer-checked:text-lxj-gold peer-checked:border-lxj-dark">Negative</div>
                                 </label>
                             </div>
