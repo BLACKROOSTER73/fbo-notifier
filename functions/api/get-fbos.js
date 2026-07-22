@@ -142,15 +142,26 @@ async function fetchAirnavFbos(icao) {
 
   const html = await res.text();
 
+  // airnav.com renders every mailto link's visible text as literally "email",
+  // so the link text is useless for a name. The real FBO name is embedded in
+  // the mailto "subject" query param instead:
+  //   mailto:x@y.com?subject=Message from AirNav.com user to Atlantic Aviation (KDAL)
+  // Extract the name between "to " and the trailing "(ICAO)".
   const fbos = [];
-  const mailtoRegex = /<a[^>]*href="mailto:([^"?]+)[^"]*"[^>]*>([^<]*)<\/a>/gi;
+  const mailtoRegex = /<a[^>]*href="mailto:([^"]+)"[^>]*>([^<]*)<\/a>/gi;
   let match;
   while ((match = mailtoRegex.exec(html)) !== null) {
-    const email = match[1].trim();
-    const linkText = (match[2] || '').trim();
-    if (email) {
-      fbos.push({ name: linkText || 'FBO', email, source: 'airnav' });
+    const hrefValue = match[1].trim();
+    const [emailRaw, queryString] = hrefValue.split('?');
+    const email = emailRaw.trim();
+    if (!email) continue;
+
+    let name = (match[2] || '').trim();
+    if (!name || name.toLowerCase() === 'email') {
+      name = extractFboNameFromSubject(queryString) || 'FBO';
     }
+
+    fbos.push({ name, email, source: 'airnav' });
   }
 
   const seen = new Set();
@@ -167,6 +178,19 @@ async function fetchAirnavFbos(icao) {
 
 // Prefer a real IANA zone name (e.g. "America/Chicago") over a raw UTC offset
 // when airnav.com exposes one, since offsets alone can't account for DST.
+// Pulls "Atlantic Aviation" out of a mailto subject like:
+// "subject=Message from AirNav.com user to Atlantic Aviation (KDAL)"
+function extractFboNameFromSubject(queryString) {
+  if (!queryString) return null;
+  const params = new URLSearchParams(queryString.replace(/&amp;/g, '&'));
+  const subject = params.get('subject');
+  if (!subject) return null;
+
+  const decoded = decodeURIComponent(subject.replace(/\+/g, ' '));
+  const match = decoded.match(/user to (.+?)\s*\([A-Z0-9]{3,4}\)\s*$/i);
+  return match ? match[1].trim() : null;
+}
+
 function parseTimezone(html) {
   const ianaMatch = html.match(/Time Zone:\s*<[^>]*>\s*([A-Za-z_]+\/[A-Za-z_]+)/i)
     || html.match(/Time Zone:\s*([A-Za-z_]+\/[A-Za-z_]+)/i);
