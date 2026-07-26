@@ -200,7 +200,8 @@
                 </div>
                 <div class="mb-5">
                     <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Est. Departure (ETD)</label>
-                    <input type="text" id="etdInput" class="time-placeholder w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all cursor-pointer" placeholder="Tap to set time" onfocus="(this.type='time')" onblur="handleTimeBlur(this)" disabled="">
+                    <input type="text" id="etdInput" class="time-placeholder w-full bg-lxj-cream border border-gray-200 rounded px-4 py-4 text-center text-lg font-mono text-lxj-dark focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all cursor-pointer" placeholder="Tap to set time" onfocus="(this.type='time')" onblur="handleTimeBlur(this); updateEtdDisplay();" disabled="">
+					<div id="calcEtdDisplay" class="hidden mt-2 text-center py-2 bg-lxj-dark text-lxj-gold font-mono text-sm rounded"></div>
                 </div>
                 <div class="flex items-center justify-between pt-2">
                     <span class="text-sm font-bold text-lxj-dark uppercase tracking-wide">Quick Turn</span>
@@ -613,7 +614,32 @@
         }
 
         // Helpers
-        function toggleVisibility(id, show) { 
+        function updateEtdDisplay() {
+			const etdInput = document.getElementById('etdInput');
+			const display = document.getElementById('calcEtdDisplay');
+			const val = etdInput.value;
+
+			if (!val) {
+				display.classList.add('hidden');
+				display.innerText = '';
+				return;
+			}
+
+			const mode = document.querySelector('input[name="timeMode"]:checked').value;
+			const destNow = getDestNow();
+
+			let text;
+			if (mode === 'zulu') {
+				text = convertZuluToLocalDisplay(val, destNow);
+			} else {
+				text = `${val.replace(':', '').trim()} LCL`;
+			}
+
+			display.innerText = `Converted: ${text}`;
+			display.classList.remove('hidden');
+		}
+		
+		function toggleVisibility(id, show) { 
             const el = document.getElementById(id); 
             if (show) el.classList.remove('hidden'); 
             else el.classList.add('hidden'); 
@@ -772,7 +798,10 @@
 		display.innerText = `Calculated: ${timeStr} ${suffix}`;
 		display.classList.remove('hidden');
 	}
-        function updateTimeCalculations() { calculateEtaFromMinutes(); }
+        function updateTimeCalculations() {
+			calculateEtaFromMinutes();
+			updateEtdDisplay();
+		}
 
         // Date Logic (Handles Midnight)
         function resolveDateTime(timeStr, relativeToDate, isEtd = false) {
@@ -1083,6 +1112,8 @@
             if (el) el.addEventListener('change', handleCrewTransportType);
         });
         handleCrewTransportType();
+		
+		document.getElementById('etdInput').addEventListener('input', updateEtdDisplay);
 
         // Page Show Reset (e.g. Navigating back)
         window.addEventListener('pageshow', () => {
