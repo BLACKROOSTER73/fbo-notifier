@@ -472,7 +472,41 @@
         }
         setInterval(updateClocks, 1000); 
         updateClocks();
+		
+		// Zulu Conversion
+		function convertZuluToLocalDisplay(timeStr, referenceDate = new Date()) {
+		if (!timeStr) return '';
+		const [h, m] = timeStr.split(':').map(Number);
+		if (Number.isNaN(h) || Number.isNaN(m)) return timeStr;
 
+		const tz = getDestTimezone();
+		const utcDate = new Date(referenceDate);
+		utcDate.setUTCHours(h, m, 0, 0);
+
+		if (!tz) {
+			return `${String(utcDate.getHours()).padStart(2, '0')}${String(utcDate.getMinutes()).padStart(2, '0')} LCL`;
+		}
+
+		const offsetMinutes = parseUtcOffset(tz);
+		if (offsetMinutes !== null) {
+			const localMillis = utcDate.getTime() + (offsetMinutes * 60000);
+			const localDate = new Date(localMillis);
+			return `${String(localDate.getUTCHours()).padStart(2, '0')}${String(localDate.getUTCMinutes()).padStart(2, '0')} LCL`;
+		}
+
+		try {
+			const localTime = utcDate.toLocaleTimeString('en-US', {
+				timeZone: tz,
+				hour: '2-digit',
+				minute: '2-digit',
+				hour12: false
+			}).replace(':', '');
+			return `${localTime} LCL`;
+		} catch (e) {
+			return `${String(utcDate.getHours()).padStart(2, '0')}${String(utcDate.getMinutes()).padStart(2, '0')} LCL`;
+			}
+	}
+	
         // Tab Switching Logic
         document.querySelectorAll('[data-bs-toggle="tab"]').forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -667,50 +701,77 @@
         
         // Time Calculations
         function calculateEtaFromMinutes() {
-            const minInput = document.getElementById('etaMinutes').value;
-            const display = document.getElementById('calcEtaDisplay');
-            if (!minInput) {
-                display.classList.add('hidden');
-                return;
-            }
+			const minInput = document.getElementById('etaMinutes').value;
+			const display = document.getElementById('calcEtaDisplay');
+			if (!minInput) {
+			display.classList.add('hidden');
+			return;
+		}
 
-            const mins = parseInt(minInput, 10);
-            if (isNaN(mins)) return;
+		const mins = parseInt(minInput, 10);
+		if (isNaN(mins)) return;
 
-            const tz = getDestTimezone();
-            const mode = document.querySelector('input[name="timeMode"]:checked').value;
+		const tz = getDestTimezone();
+		const mode = document.querySelector('input[name="timeMode"]:checked').value;
 
-            let arrivalDate, timeStr, suffix;
+		let arrivalDate, timeStr, suffix;
 
-            if (mode === 'zulu') {
-                arrivalDate = new Date(Date.now() + mins * 60000);
-                timeStr = `${String(arrivalDate.getUTCHours()).padStart(2,'0')}:${String(arrivalDate.getUTCMinutes()).padStart(2,'0')}`;
-                suffix = 'Z';
-            } else {
-                const destNow = getDestNow();
-                arrivalDate = new Date(destNow.getTime() + mins * 60000);
+		if (mode === 'zulu') {
+			arrivalDate = new Date(Date.now() + mins * 60000);
 
-                if (tz) {
-                    const offsetMinutes = parseUtcOffset(tz);
-                    if (offsetMinutes !== null) {
-                        timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
-                    } else {
-                        try {
-                            timeStr = arrivalDate.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
-                        } catch(e) {
-                            timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
-                        }
-                    }
-                } else {
-                    timeStr = `${String(arrivalDate.getHours()).padStart(2,'0')}:${String(arrivalDate.getMinutes()).padStart(2,'0')}`;
-                }
+			if (tz) {
+				const offsetMinutes = parseUtcOffset(tz);
+				if (offsetMinutes !== null) {
+					const localMillis = arrivalDate.getTime() + (offsetMinutes * 60000);
+					const localDate = new Date(localMillis);
+					timeStr = `${String(localDate.getUTCHours()).padStart(2, '0')}${String(localDate.getUTCMinutes()).padStart(2, '0')}`;
+				} else {
+					try {
+						timeStr = arrivalDate.toLocaleTimeString('en-US', {
+							timeZone: tz,
+							hour: '2-digit',
+							minute: '2-digit',
+							hour12: false
+						}).replace(':', '');
+					} catch (e) {
+						timeStr = `${String(arrivalDate.getHours()).padStart(2, '0')}${String(arrivalDate.getMinutes()).padStart(2, '0')}`;
+					}
+				}
+			} else {
+				timeStr = `${String(arrivalDate.getHours()).padStart(2, '0')}${String(arrivalDate.getMinutes()).padStart(2, '0')}`;
+			}
 
-                suffix = 'LCL';
-            }
+			suffix = 'LCL';
+		} else {
+			const destNow = getDestNow();
+			arrivalDate = new Date(destNow.getTime() + mins * 60000);
 
-            display.innerText = `Calculated: ${timeStr} ${suffix}`;
-            display.classList.remove('hidden');
-        }
+			if (tz) {
+				const offsetMinutes = parseUtcOffset(tz);
+				if (offsetMinutes !== null) {
+					timeStr = `${String(arrivalDate.getHours()).padStart(2, '0')}${String(arrivalDate.getMinutes()).padStart(2, '0')}`;
+				} else {
+					try {
+						timeStr = arrivalDate.toLocaleTimeString('en-US', {
+							timeZone: tz,
+							hour: '2-digit',
+							minute: '2-digit',
+							hour12: false
+						}).replace(':', '');
+					} catch (e) {
+						timeStr = `${String(arrivalDate.getHours()).padStart(2, '0')}${String(arrivalDate.getMinutes()).padStart(2, '0')}`;
+					}
+				}
+			} else {
+				timeStr = `${String(arrivalDate.getHours()).padStart(2, '0')}${String(arrivalDate.getMinutes()).padStart(2, '0')}`;
+			}
+
+			suffix = 'LCL';
+		}
+
+		display.innerText = `Calculated: ${timeStr} ${suffix}`;
+		display.classList.remove('hidden');
+	}
         function updateTimeCalculations() { calculateEtaFromMinutes(); }
 
         // Date Logic (Handles Midnight)
@@ -777,8 +838,8 @@
             const fboSelectEl = document.getElementById('fboSelect');
             const selectedFboName = fboSelectEl?.options?.[fboSelectEl.selectedIndex]?.text || 'Manual Entry';
             recordSubmission(icao, selectedFboName === 'Other / Manual Entry' ? 'Manual Entry' : selectedFboName, fboEmail);
-            const mode = document.querySelector('input[name="timeMode"]:checked').value; 
-            const suffix = (mode === 'zulu') ? "Z" : "L";
+            const mode = document.querySelector('input[name="timeMode"]:checked').value;
+			const suffix = 'LCL';
             
             // ETA Logic
             let etaFinal = "TBD"; 
@@ -791,32 +852,48 @@
                 const mins = parseInt(document.getElementById('etaMinutes').value) || 0; 
                 etaDateObj = new Date(destNow.getTime() + mins * 60000); 
             } else { 
-                const val = document.getElementById('etaInput').value; 
-                if (val) { 
-                    etaDateObj = resolveDateTime(val, destNow, false); 
-                    if ((destNow - etaDateObj) > (15 * 60000)) { 
-                        if(!confirm(`ETA (${val}) appears to be in the past. Continue?`)) return; 
-                    } 
-                    etaFinal = val + " " + suffix; 
-                } 
+                const val = document.getElementById('etaInput').value;
+				if (val) {
+					etaDateObj = resolveDateTime(val, destNow, false);
+					if (destNow - etaDateObj > 15 * 60000) {
+						if (!confirm(`ETA ${val} appears to be in the past. Continue?`)) return;
+					}
+
+					if (mode === 'zulu') {
+						etaFinal = convertZuluToLocalDisplay(val, destNow);
+					} else {
+						etaFinal = `${val.replace(':', '').trim()} ${suffix}`;
+					}
+				} 
             }
             etaFinal = etaFinal.replace(/\s*\(.*?\)/g, '').trim();
             
             // ETD Logic
             let etdFinal = "TBD"; 
             const etdVal = document.getElementById('etdInput').value; 
-            if (etdVal) { 
-                const referenceDate = etaDateObj || destNow; 
-                const etdDateObj = resolveDateTime(etdVal, referenceDate, true); 
-                if (etdDateObj < destNow) { 
-                    if(!confirm(`ETD (${etdVal}) appears to be in the past. Continue?`)) return; 
-                } 
-                etdFinal = etdVal + " " + suffix; 
-            }
+            if (etdVal) {
+				const referenceDate = etaDateObj || destNow;
+				const etdDateObj = resolveDateTime(etdVal, referenceDate, true);
+				if (etdDateObj < destNow) {
+					if (!confirm(`ETD ${etdVal} appears to be in the past. Continue?`)) return;
+				}
+
+				if (mode === 'zulu') {
+					etdFinal = convertZuluToLocalDisplay(etdVal, referenceDate);
+				} else {
+					etdFinal = `${etdVal.replace(':', '').trim()} ${suffix}`;
+				}
+			}
 
             const quickTurn = document.getElementById('quickTurn').checked ? "*** QUICK TURN ***" : "Not a Quick Turn";
             const paxRaw = document.querySelector('input[name="paxStatus"]:checked').value; 
             const paxStatus = (paxRaw === "Empty / Ferry") ? "No Pax" : "Pax";
+			
+			const arrivalDetails = [];
+            if (paxStatus) arrivalDetails.push(`STATUS:   ${paxStatus}`);
+            if (quickTurn) arrivalDetails.push(`TURN:     ${quickTurn}`);
+            if (etaFinal && etaFinal !== 'TBD') arrivalDetails.push(`ETA:      ${etaFinal}`);
+            if (etdFinal && etdFinal !== 'TBD') arrivalDetails.push(`ETD:      ${etdFinal}`);
 
             // Services Logic
             let svcs = [];
@@ -856,7 +933,12 @@
                 ? document.getElementById('additionalServicesText').value.trim()
                 : '';
             if (additionalServices) svcs.push(`ADDITIONAL SERVICES: ${additionalServices}`);
-
+			
+			const groundSupport = [];
+            if (document.getElementById('hasBags').checked) groundSupport.push(`Bags: ${bagStr}`);
+            if (trans !== 'None') groundSupport.push(`Transportation: ${trans}`);
+            if (catStr !== 'None') groundSupport.push(`Catering: ${catStr}`);
+			
             const crewRequests = [];
             if (document.getElementById('hasCrewMeal').checked) {
                 const crewMealText = document.getElementById('crewMealText').value.trim();
@@ -899,20 +981,20 @@
             }
 
             // Construct Email
-            const subject = `${tail} - ARRIVAL NOTICE`;
+			const subject = `${tail} - ARRIVAL NOTICE`;
             const lines = [
                 'Good Day,',
                 '',
                 `Arrival details for ${tail}:`,
                 '================================',
-                `STATUS:   ${paxStatus}`,
-                `TURN:     ${quickTurn}`,
-                '--------------------------------',
-                `ETA:      ${etaFinal}`,
-                `ETD:      ${etdFinal}`,
-                '--------------------------------',
-                'SERVICES:'
-            ];
+			];
+			
+            if (arrivalDetails.length) {
+                arrivalDetails.forEach(item => lines.push(item));
+                lines.push('--------------------------------');
+            }
+
+            lines.push('SERVICES:');
 
             if (svcs.length) {
                 svcs.forEach(item => lines.push(`- ${item}`));
@@ -921,11 +1003,11 @@
             }
 
             lines.push('--------------------------------');
-            lines.push('GROUND SUPPORT:');
-            lines.push(`- Bags: ${bagStr}`);
-            lines.push(`- Transportation: ${trans}`);
-            lines.push(`- Catering: ${catStr}`);
-            lines.push('--------------------------------');
+            if (groundSupport.length) {
+                lines.push('GROUND SUPPORT:');
+                groundSupport.forEach(item => lines.push(`- ${item}`));
+                lines.push('--------------------------------');
+            }
 
             if (crewRequests.length) {
                 lines.push('CREW REQUESTS:');
@@ -1004,9 +1086,10 @@
 
         // Page Show Reset (e.g. Navigating back)
         window.addEventListener('pageshow', () => {
-            resetApp();
-            updateFuelSelectionStyles();
-        });
+			resetApp();
+			updateFuelSelectionStyles();
+			handleCrewTransportType();
+		});
     </script>
 
 
