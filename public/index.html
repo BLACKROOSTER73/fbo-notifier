@@ -264,6 +264,11 @@
                         <span class="text-sm font-bold text-lxj-gold uppercase tracking-wide">Request Hangar Space</span>
                         <input type="checkbox" id="svcHangar" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
                     </label>
+                    <!-- CIP -->
+                    <label class="flex items-center justify-between p-3 border border-gray-100 rounded bg-gray-50 hover:bg-white transition">
+                        <span class="text-sm font-bold text-lxj-gold uppercase tracking-wide">Coffee, Ice, Papers, Hot Water</span>
+                        <input type="checkbox" id="svccip" class="form-checkbox h-5 w-5 text-lxj-gold rounded border-gray-300 focus:ring-lxj-gold">
+                    </label>
                     <!-- GPU -->
                     <label class="flex items-center justify-between p-3 border border-gray-100 rounded hover:bg-gray-50 transition">
                         <span class="text-sm font-medium text-lxj-dark">GPU</span>
@@ -816,6 +821,7 @@
             // Services Logic
             let svcs = [];
             if (document.getElementById('svcHangar').checked) svcs.push("*** HANGAR SPACE REQUESTED (If Available) ***");
+            if (document.getElementById('svccip').checked) svcs.push("Coffee, Ice, Papers and Hot Water please.");
             if (document.getElementById('svcGPU').checked) svcs.push("GPU");
             if (document.getElementById('svcVacuum').checked) svcs.push("Vacuum");
             if (document.getElementById('svcLav').checked) { 
