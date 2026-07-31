@@ -448,10 +448,10 @@
     <!-- FOOTER ACTION -->
     <div class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200 p-4 z-50">
         <div class="max-w-xl mx-auto">
-            <button type="button" onclick="draftEmail()" class="w-full bg-lxj-dark text-lxj-gold font-black uppercase tracking-[0.15em] py-4 rounded shadow-lg hover:bg-black hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-3">
-                <i class="bi bi-send-fill"></i>
-                Draft Email
-            </button>
+            <button id="draftEmailBtn" type="button" onclick="draftEmail()" class="w-full bg-lxj-dark text-lxj-gold font-black uppercase tracking-[0.15em] py-4 rounded shadow-lg hover:bg-black hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed">
+				<i id="draftEmailBtnIcon" class="bi bi-send-fill"></i>
+				<span id="draftEmailBtnText">Draft Email</span>
+			</button>
         </div>
     </div>
 
@@ -854,6 +854,8 @@
             window.currentDestTz = null;
         }
 
+		let emailLaunchInProgress = false;
+
         // Email Draft Logic
         function draftEmail() {
             const digits = document.getElementById('tailDigits').value; 
@@ -1060,31 +1062,43 @@
             const mailtoUrl = `mailto:${encodeURIComponent(fboEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 
             // Reliable mailto launch sequence for deployed https pages.
-            const launchMailto = (url) => {
-                const a = document.createElement('a');
-                a.href = url;
-                a.target = '_self';
-                a.rel = 'noopener';
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            };
+            if (emailLaunchInProgress) return;
+			emailLaunchInProgress = true;
 
-            launchMailto(mailtoUrl);
-            setTimeout(() => {
-                if (document.visibilityState === 'visible') {
-                    window.location.assign(mailtoUrl);
-                }
-            }, 250);
-            setTimeout(() => {
-                if (document.visibilityState === 'visible' && window.top) {
-                    window.top.location.href = mailtoUrl;
-                }
-            }, 700);
+			const draftBtn = document.getElementById('draftEmailBtn');
+			const draftBtnText = document.getElementById('draftEmailBtnText');
+			const draftBtnIcon = document.getElementById('draftEmailBtnIcon');
+			
+			if (draftBtn) draftBtn.disabled = true;
+			if (draftBtnText) draftBtnText.textContent = 'Opening Outlook...';
+			if (draftBtnIcon) draftBtnIcon.className = 'bi bi-hourglass-split';
 
-            // Reset Form after 1 second
-            setTimeout(resetApp, 1000);
+			const launchMailto = (url) => {
+				const a = document.createElement('a');
+				a.href = url;
+				a.target = '_self';
+				a.rel = 'noopener';
+				a.style.display = 'none';
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+			};
+
+			launchMailto(mailtoUrl);
+
+			setTimeout(() => {
+				if (document.visibilityState === 'visible') {
+					window.location.assign(mailtoUrl);
+				}
+			}, 450);
+
+			setTimeout(() => {
+				resetApp();
+				emailLaunchInProgress = false;
+				if (draftBtn) draftBtn.disabled = false;
+				if (draftBtnText) draftBtnText.textContent = 'Draft Email';
+				if (draftBtnIcon) draftBtnIcon.className = 'bi bi-send-fill';
+			}, 1500);
         }
 
         function updateFuelSelectionStyles() {
