@@ -125,8 +125,8 @@
                     <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Tail Number</label>
                     <div class="flex items-center">
                         <span class="bg-lxj-dark text-lxj-gold px-4 py-3 rounded-l border border-lxj-dark font-black font-mono">N</span>
-                        <input type="tel" id="tailDigits" class="flex-1 bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all placeholder-gray-200" placeholder="___" maxlength="3">
-                        <input type="text" id="tailSuffix" class="w-16 bg-white border border-l-0 border-gray-200 rounded-r text-center text-xl font-black font-mono uppercase text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all" placeholder="N" maxlength="1">
+                        <input type="tel" id="tailDigits" class="w-full bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all placeholder-gray-200" placeholder="___" maxlength="3">
+                        <span class="bg-lxj-dark text-lxj-gold px-3 py-3 rounded-r border border-lxj-dark font-black font-mono">N</span>
                     </div>
                 </div>
             </div>
@@ -858,15 +858,9 @@
 
         // Email Draft Logic
         function draftEmail() {
-            const digits = document.getElementById('tailDigits').value.trim();
-            if (digits.length !== 3) { 
-                alert("Enter 3 digits for Tail Number"); 
-                return; 
-            }
-
-            const suffixInput = document.getElementById('tailSuffix').value.trim().toUpperCase();
-            const suffix = suffixInput || 'N';
-            const tail = `N${digits}${suffix}`;
+            const digits = document.getElementById('tailDigits').value; 
+            if (digits.length !== 3) { alert("Enter 3 digits for Tail Number"); return; }
+            const tail = `N${digits}N`;
             
 			const icao = document.getElementById('icaoCode').value.toUpperCase().trim();
             const fboEmail = document.getElementById('fboEmail').value; 
