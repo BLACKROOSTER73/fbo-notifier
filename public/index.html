@@ -121,14 +121,25 @@
                     <i class="bi bi-airplane-fill text-lxj-gold"></i>
                     <h2 class="text-sm font-black uppercase tracking-wide text-lxj-dark">Aircraft</h2>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">Tail Number</label>
-                    <div class="flex items-center">
-                        <span class="bg-lxj-dark text-lxj-gold px-4 py-3 rounded-l border border-lxj-dark font-black font-mono">N</span>
-                        <input type="tel" id="tailDigits" class="w-full bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all placeholder-gray-200" placeholder="___" maxlength="3">
-                        <span class="bg-lxj-dark text-lxj-gold px-3 py-3 rounded-r border border-lxj-dark font-black font-mono">N</span>
-                    </div>
-                </div>
+                <div class="flex items-center">
+					<span class="bg-lxj-dark text-lxj-gold px-4 py-3 rounded-l border border-lxj-dark font-black font-mono">N</span>
+					<input
+						type="tel"
+						id="tailDigits"
+						class="flex-1 bg-white border-y border-gray-200 text-center text-xl font-black tracking-[0.2em] text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all placeholder-gray-200"
+						placeholder="---"
+						maxlength="3"
+						inputmode="numeric"
+					>
+					<input
+						type="text"
+						id="tailSuffix"
+						class="w-20 bg-white border border-l-0 border-gray-200 rounded-r text-center text-xl font-black font-mono uppercase text-lxj-dark py-3 focus:outline-none focus:border-lxj-gold focus:ring-1 focus:ring-lxj-gold transition-all"
+						placeholder="N"
+						maxlength="2"
+						autocapitalize="characters"
+					>
+				</div>
             </div>
 
             <!-- 2. DESTINATION -->
@@ -858,13 +869,26 @@
 
         // Email Draft Logic
         function draftEmail() {
-            const digits = document.getElementById('tailDigits').value; 
-            if (digits.length !== 3) { alert("Enter 3 digits for Tail Number"); return; }
-            const tail = `N${digits}N`;
-            
+			const digits = document.getElementById('tailDigits').value.trim();
+			if (digits.length !== 3) {
+				alert("Enter 3 digits for Tail Number");
+				return;
+			}
+
+			const suffixEl = document.getElementById('tailSuffix');
+			const tailSuffix = (suffixEl?.value || 'N')
+				.toUpperCase()
+				.replace(/[^A-Z]/g, '')
+				.slice(0, 2) || 'N';
+
+			const tail = `N${digits}${tailSuffix}`;
+
 			const icao = document.getElementById('icaoCode').value.toUpperCase().trim();
-            const fboEmail = document.getElementById('fboEmail').value; 
-            if (!fboEmail) { alert("Enter FBO Email Address"); return; }
+			const fboEmail = document.getElementById('fboEmail').value.trim();
+			if (!fboEmail) {
+				alert("Enter FBO Email Address");
+				return;
+			}
             
 
             const fboSelectEl = document.getElementById('fboSelect');
@@ -1135,6 +1159,19 @@
 			resetApp();
 			updateFuelSelectionStyles();
 			handleCrewTransportType();
+		});
+		
+		document.addEventListener('DOMContentLoaded', function () {
+			const tailSuffixInput = document.getElementById('tailSuffix');
+
+			if (tailSuffixInput) {
+				tailSuffixInput.addEventListener('input', function () {
+					this.value = this.value
+						.toUpperCase()
+						.replace(/[^A-Z]/g, '')
+						.slice(0, 2);
+				});
+			}
 		});
     </script>
 
